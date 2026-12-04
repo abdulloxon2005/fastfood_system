@@ -1,0 +1,59 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}Moliya hisoboti{% endblock %}
+{% block content %}
+<style>
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.pick select,.pick input{min-width:200px;height:42px;background:#fff}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px}
+.k5{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px #1f24330a;position:relative;overflow:hidden}
+.k5 small{color:var(--mut);display:block;margin-bottom:4px}.k5 .v{font-size:25px;font-weight:800;line-height:1.15}.k5 .u{font-size:13px;font-weight:600;color:var(--mut)}
+.k5 .s{color:var(--mut);font-size:12px;margin-top:6px}
+.k5::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.k5.rev{--c:#2f8f83}.k5.cost{--c:#d98c3f}.k5.pro{--c:#1b7a44;background:linear-gradient(135deg,#eaf7ef,#fff)}
+.k5.pro .v{color:#1b7a44}.k5.pro.neg .v{color:#b3261e}.k5.pro.neg{--c:#b3261e;background:linear-gradient(135deg,#fdeeed,#fff)}
+.split{display:flex;height:34px;border-radius:12px;overflow:hidden;background:#e9eded;margin:6px 0 12px}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
+.split .c{background:#d98c3f}.split .p{background:#1b7a44}
+.leg{display:flex;gap:22px;flex-wrap:wrap;font-size:14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.warn{display:flex;gap:10px;align-items:flex-start;background:#fff4d9;border:1px solid #f0d58a;color:#7a5600;border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.r{text-align:right;white-space:nowrap}.neg-t{color:#b3261e}
+</style>
+<div class="ph"><h2>Moliya hisoboti</h2></div>
+
+<form method="get" class="pick">
+  <span class="mi">calendar_month</span>
+  <select name="date" onchange="this.form.submit()">
+    {% for d in days %}<option value="{{ d|date:'Y-m-d' }}" {% if d == day %}selected{% endif %}>{{ d|date:"d.m.Y" }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn">Ko'rsatish</button></noscript>
+</form>
+
+{% if no_cost %}<div class="warn"><span class="mi">warning</span><div><b>{{ no_cost }} ta sotuv qatorida tannarx kiritilmagan (0 so'm).</b><br>
+  Shuning uchun foyda aslidan yuqori ko'rinishi mumkin. Mahsulotlar sahifasida tannarxni kiriting.</div></div>{% endif %}
+
+<div class="big3">
+  <div class="k5 rev"><small>Jami tushgan pul</small><div class="v">{{ revenue }} <span class="u">so'm</span></div>
+    <div class="s">{{ orders }} ta buyurtma · {{ qty }} dona mahsulot sotilgan{% if delivery %} · dostavka {{ delivery }} so'm{% endif %}</div></div>
+  <div class="k5 cost"><small>Mahsulotga (xom ashyoga) ketgan</small><div class="v">{{ cogs }} <span class="u">so'm</span></div>
+    <div class="s">Tushumning {{ cogs_pct }}%</div></div>
+  <div class="k5 pro {% if profit < 0 %}neg{% endif %}"><small>Foyda</small><div class="v">{{ profit }} <span class="u">so'm</span></div>
+    <div class="s">Tushumning {{ profit_pct }}%</div></div>
+</div>
+
+{% if revenue %}
+<div class="card"><h3><span class="mi">pie_chart</span> Tushgan pul qayerga ketdi</h3>
+  <div class="split"><div class="c" style="width:{{ cogs_pct }}%">{% if cogs_pct >= 8 %}{{ cogs_pct }}%{% endif %}</div><div class="p" style="width:{{ profit_pct }}%">{% if profit_pct >= 8 %}{{ profit_pct }}%{% endif %}</div></div>
+  <div class="leg"><span><i style="background:#d98c3f"></i>Xom ashyo: <b>{{ cogs }} so'm</b></span><span><i style="background:#1b7a44"></i>Foyda: <b>{{ profit }} so'm</b></span></div>
+</div>
+{% endif %}
+
+<div class="card"><h3><span class="mi">lunch_dining</span> {{ day|date:"d.m.Y" }} kuni sotilgan mahsulotlar</h3>
+  <table class="tbl"><tr><th>Mahsulot</th><th class="r">Soni</th><th class="r">Tushum</th><th class="r">Xom ashyo</th><th class="r">Foyda</th></tr>
+  {% for r in rows %}<tr><td><b>{{ r.name }}</b></td><td class="r">{{ r.q }} ta</td><td class="r money">{{ r.rev }}</td>
+    <td class="r">{{ r.cogs }}</td><td class="r money {% if r.profit < 0 %}neg-t{% endif %}">{{ r.profit }}</td></tr>
+  {% empty %}<tr><td colspan="5"><div class="empty"><span class="mi">receipt_long</span>Bu kuni sotuv bo'lmagan</div></td></tr>{% endfor %}
+  {% if rows %}<tr><td><b>Jami</b></td><td class="r"><b>{{ qty }} ta</b></td><td class="r money">{{ goods }}</td><td class="r"><b>{{ cogs }}</b></td><td class="r money">{{ profit }}</td></tr>{% endif %}
+  </table>
+  {% if delivery %}<p style="color:var(--mut);font-size:13px;margin-bottom:0">Jadvaldagi tushum faqat mahsulotlar sotuvi. Dostavka haqi ({{ delivery }} so'm) yuqoridagi jami tushum va foydaga qo'shilgan.</p>{% endif %}
+</div>
+{% endblock %}

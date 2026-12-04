@@ -1,0 +1,10 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}O'chirish{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;margin:40px auto;text-align:center;padding:30px">
+  <div class="thumb" style="width:72px;height:72px;margin:0 auto 14px;background:#fde5e3;color:#b3261e;border-color:#f6c9c5"><span class="mi" style="font-size:36px">warning</span></div>
+  <h3 style="font-size:20px">"{{ obj }}" o'chirilsinmi?</h3>
+  <p style="color:var(--mut)">Bu amalni qaytarib bo'lmaydi.{% if kind == 'category' %} Kategoriyada mahsulotlar bo'lsa, o'chirilmaydi.{% endif %}</p>
+  <form method="post" style="display:flex;gap:10px;justify-content:center">{% csrf_token %}<button class="btn red"><span class="mi">delete</span>Ha, o'chirish</button>
+  <a class="btn gray" href="{% url 'panel_admin:list' kind %}">Yo'q, bekor qilish</a></form></div>
+{% endblock %}

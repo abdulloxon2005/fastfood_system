@@ -1,0 +1,30 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="ph"><a class="btn gray sm" href="{% url 'panel_admin:list' kind %}"><span class="mi">arrow_drop_down</span>Orqaga</a>
+  <h2>{% if form.instance.pk %}{{ title }}ni tahrirlash{% else %}Yangi {{ title|lower }}{% endif %}</h2></div>
+<div class="card" style="max-width:760px">
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors }}</div>{% endif %}
+<div class="fgrid">
+{% for f in form %}
+  {% if f.name == 'image' %}
+  <div class="full"><label>{{ f.label }}</label>
+    <div class="upl"><div class="thumb" id="prev">{% if f.value %}<img src="{{ f.value.url }}" alt="">{% else %}<span class="mi">add_photo_alternate</span>{% endif %}</div>
+      <div style="flex:1"><input type="file" name="{{ f.html_name }}" accept="image/*" id="imgin" style="width:100%">
+        {% if f.value %}<label style="display:flex;gap:6px;align-items:center;margin-top:8px;color:#b3261e"><input type="checkbox" name="{{ f.html_name }}-clear"> Rasmni olib tashlash</label>{% endif %}
+        <small style="color:var(--mut)">PNG yoki JPG. Rasm bir xil qutiga sig'adigan qilib ko'rsatiladi.</small></div></div>
+    {{ f.errors }}</div>
+  {% elif f.field.widget.input_type == 'checkbox' %}
+  <p class="full"><label style="display:flex;gap:8px;align-items:center;color:inherit;font-size:14px"><input type="checkbox" name="{{ f.html_name }}" {% if f.value %}checked{% endif %} style="width:18px;height:18px"> {{ f.label }}</label>{{ f.errors }}</p>
+  {% else %}
+  <p><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}{% if f.help_text %}<small style="color:var(--mut);display:block;margin-top:3px">{{ f.help_text }}</small>{% endif %}</p>
+  {% endif %}
+{% endfor %}
+</div>
+<div style="display:flex;gap:10px;margin-top:10px"><button class="btn"><span class="mi">check</span>Saqlash</button><a class="btn gray" href="{% url 'panel_admin:list' kind %}">Bekor qilish</a></div>
+</form></div>
+<script>
+const fi=document.getElementById('imgin');if(fi)fi.onchange=()=>{const f=fi.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{document.getElementById('prev').innerHTML='<img src="'+e.target.result+'" alt="">'};r.readAsDataURL(f)};
+</script>
+{% endblock %}

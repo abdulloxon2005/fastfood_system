@@ -1,0 +1,36 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}Sotuvchilar hisoboti{% endblock %}
+{% block content %}
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tabs a{padding:9px 18px;border-radius:10px;background:#eef0f5;color:#444;text-decoration:none;font-weight:600;font-size:14px}
+.tabs a.on{background:var(--or);color:#fff}
+.tabs form{display:flex;gap:8px;align-items:center;margin:0 0 0 auto;flex-wrap:wrap}
+.tabs form label{display:inline;margin:0}
+.num{text-align:right}
+.rank{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orl);color:var(--or);font-weight:700;font-size:13px;margin-right:8px}
+.tr td{font-weight:800;background:#fafbfc}
+</style>
+<h2>Sotuvchilar hisoboti</h2>
+<div class="tabs">
+  <a href="?period=day" class="{% if period == 'day' %}on{% endif %}">Kunlik</a>
+  <a href="?period=week" class="{% if period == 'week' %}on{% endif %}">Haftalik</a>
+  <a href="?period=month" class="{% if period == 'month' %}on{% endif %}">Oylik</a>
+  <form method="get"><input type="hidden" name="period" value="custom">
+    <label>dan</label><input type="date" name="start" value="{{ start|date:'Y-m-d' }}">
+    <label>gacha</label><input type="date" name="end" value="{{ end|date:'Y-m-d' }}">
+    <button class="btn {% if period != 'custom' %}gray{% endif %}">Ko'rsatish</button></form>
+</div>
+<p style="color:var(--mut);margin:-6px 0 16px">Davr: <b>{{ start|date:"d.m.Y" }}{% if start != end %} – {{ end|date:"d.m.Y" }}{% endif %}</b> · Faqat to'langan buyurtmalar hisoblanadi</p>
+<div class="card">
+<table>
+<tr><th>Sotuvchi</th><th>Telefon</th><th class="num">Buyurtmalar soni</th><th class="num">Jami savdo</th><th class="num">O'rtacha</th><th class="num">To'lanmagan</th></tr>
+{% for r in rows %}<tr>
+<td><span class="rank">{{ forloop.counter }}</span>{{ r.name }}</td><td>{{ r.phone|default:"—" }}</td>
+<td class="num">{{ r.count }} ta</td><td class="num"><b>{{ r.total }} so'm</b></td><td class="num">{{ r.avg }} so'm</td>
+<td class="num">{% if r.unpaid %}<span style="color:#c62828">{{ r.unpaid }} so'm</span>{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">Sotuvchilar yo'q</td></tr>{% endfor %}
+{% if rows %}<tr class="tr"><td colspan="2">JAMI</td><td class="num">{{ sum_count }} ta</td><td class="num">{{ sum_total }} so'm</td><td colspan="2"></td></tr>{% endif %}
+</table>
+</div>
+{% endblock %}

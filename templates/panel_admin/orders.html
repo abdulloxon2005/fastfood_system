@@ -1,0 +1,46 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}Buyurtmalar{% endblock %}
+{% block content %}
+<style>
+.ord{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:12px;box-shadow:0 2px 10px #1f24330a;overflow:hidden}
+.ord.cx{opacity:.7}
+.ord .h{display:flex;align-items:center;gap:12px;padding:14px 18px;flex-wrap:wrap}
+.ord .h .id{font-weight:800;font-size:16px}.ord .h .sp{margin-left:auto;font-weight:800;font-size:18px}
+.ord .b{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px 14px}
+.it{display:flex;align-items:center;gap:8px;background:#f4f8f7;border-radius:12px;padding:5px 12px 5px 5px;font-size:13px}
+.it .thumb{width:34px;height:34px;border-radius:10px;font-size:16px}.it b{margin-left:4px;color:var(--or)}
+.ord .f{display:flex;gap:16px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--line);background:#fafcfb;color:var(--mut);font-size:13px}
+.ord .f span{display:inline-flex;gap:5px;align-items:center}.ord .f .mi{font-size:16px}
+.sumbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.sumbar div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px}.sumbar small{color:var(--mut);display:block}.sumbar b{font-size:18px}
+</style>
+<div class="ph"><h2>Buyurtmalar</h2></div>
+<form method="get" class="fbar">
+  <label class="q"><span class="mi">search</span><input name="q" value="{{ q }}" placeholder="Buyurtma raqami yoki sotuvchi..."></label>
+  <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" title="dan"><input type="date" name="end" value="{{ end|date:'Y-m-d' }}" title="gacha">
+  <input type="hidden" name="status" value="{{ status }}">
+  <button class="btn"><span class="mi">filter_alt</span>Filtr</button>
+  {% if q or start or end or status != 'all' %}<a class="btn gray" href="{% url 'panel_admin:orders' %}">Tozalash</a>{% endif %}
+</form>
+<div class="chips" style="margin-bottom:16px">
+  {% for k,l in status_tabs %}<a href="?status={{ k }}&q={{ q|urlencode }}&start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}" class="{% if status == k %}on{% endif %}">{{ l }}</a>{% endfor %}
+</div>
+<div class="sumbar">
+  <div><small>Ko'rsatilgan buyurtmalar</small><b>{{ orders|length }} ta</b></div>
+  <div><small>To'langan summa</small><b style="color:#1b7a44">{{ sum_total }} so'm</b></div>
+  <div><small>To'lanmagan</small><b style="color:#8d6100">{{ sum_unpaid }} so'm</b></div>
+</div>
+{% for o in orders %}
+<div class="ord {% if o.is_cancelled %}cx{% endif %}" data-s="{{ o.id }} {{ o.employee|default:''|lower }}">
+  <div class="h"><span class="id">#{{ o.id }}</span>{% if o.parent_id %}<span class="badge b-warn"><span class="mi">add</span>#{{ o.parent_id }} ga qo'shimcha</span>{% endif %}{% with n=o.extras.all|length %}{% if n %}<span class="badge b-info">+{{ n }} ta qo'shimcha</span>{% endif %}{% endwith %}
+    {% if o.is_cancelled %}<span class="badge b-bad"><span class="mi">block</span>Bekor qilingan</span>
+    {% elif o.is_paid %}<span class="badge b-ok"><span class="mi">check_circle</span>To'langan</span>
+    {% else %}<span class="badge b-warn"><span class="mi">hourglass_top</span>To'lanmagan</span>{% endif %}
+    <span class="badge b-info">{{ o.get_order_type_display }}</span><span class="badge b-gray">{{ o.get_payment_display }}</span>
+    <span class="sp">{{ o.total }} so'm</span></div>
+  <div class="b">{% for i in o.items.all %}<div class="it"><span class="thumb">{% if i.product and i.product.image %}<img src="{{ i.product.image.url }}" alt="">{% else %}<span class="mi">lunch_dining</span>{% endif %}</span>{{ i.name }} <b>× {{ i.qty }}</b></div>{% endfor %}</div>
+  <div class="f"><span><span class="mi">schedule</span>{{ o.created_at|date:"d.m.Y H:i" }}</span><span><span class="mi">person</span>{{ o.employee|default:"—" }}</span>
+    {% if o.delivery_fee %}<span><span class="mi">local_shipping</span>Dostavka: {{ o.delivery_fee }} so'm</span>{% elif o.order_type == 'delivery' %}<span><span class="mi">local_shipping</span>Dostavka: bepul</span>{% endif %}
+    {% if o.note %}<span><span class="mi">chat</span>{{ o.note }}</span>{% endif %}</div>
+</div>
+{% empty %}<div class="card"><div class="empty"><span class="mi">receipt_long</span>Buyurtmalar topilmadi</div></div>{% endfor %}
+{% endblock %}

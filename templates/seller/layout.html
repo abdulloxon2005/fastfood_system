@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<link rel="stylesheet" href="{% static 'css/icons.css' %}">
+<script>(function(){var d=document.documentElement;function ok(){d.classList.add('icons-ok')}if(document.fonts&&document.fonts.load){document.fonts.load('1em "Material Symbols Rounded"','check').then(function(f){if(f&&f.length)ok()}).catch(function(){})}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Aka-Uka Kafe — Sotuv{% endblock %}</title>
+<style>
+:root{--yellow:#1f7a43;--yellow2:#e3f3e8;--dark:#0f4c2a;--green:#1f7a43;--gold:#e8b54a;--red:#e53935;--bg:#f7f4ee;--line:#ece8df}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:#1b2233;height:100vh;display:flex;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+.side{width:208px;transition:width .2s,margin .2s;overflow:hidden;background:linear-gradient(180deg,#14663a 0%,#0c3f23 100%);color:#fff;display:flex;flex-direction:column;flex-shrink:0}
+.logo{text-align:center;padding:22px 10px 18px}
+.logo .ic{font-size:44px;line-height:1}
+.logo b{display:block;font-size:26px;line-height:1.1;margin-top:6px}.logo b span{color:#fff;display:block;font-size:28px}.logo b::after{content:'Sotuv paneli';display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:4px}
+.menu{padding:8px 6px;display:flex;flex-direction:column;gap:4px}
+.menu a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:14px 16px;border-radius:12px;font-weight:600}
+.menu a.on{background:#2e9b5a;color:#fff;box-shadow:0 4px 12px #0003}.menu a:hover:not(.on){background:#ffffff1a}
+.menu a i{font-style:normal;font-size:20px;width:24px;text-align:center}
+.me{margin-top:auto;padding:14px 12px;border-top:1px solid #ffffff1f}
+.me .u{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.av{width:44px;height:44px;border-radius:50%;background:#ffffff26;display:grid;place-items:center;font-size:22px}
+.me small{display:block;color:#b6d8c4}
+.exit{display:flex;align-items:center;justify-content:center;gap:8px;background:#ffffff14;color:#fff;border:1px solid #ffffff33;border-radius:10px;padding:11px;width:100%;font-weight:600;text-decoration:none}
+body.collapsed .side{width:0;margin-left:-1px}
+.side{position:relative}.side>*{position:relative;z-index:1}
+.side::before{content:'';position:absolute;left:-14px;right:-14px;bottom:110px;height:340px;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 300%22 fill=%22none%22 stroke=%22%23e8b54a%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%0A%3Cg opacity=%22.5%22%3E%0A%3Cpath d=%22M10 40c30-20 50 20 80 0s50-20 80 0 40 10 60-6%22/%3E%0A%3Cpath d=%22M0 62c30-18 50 18 80 0s50-18 80 0 50 12 80-4%22 opacity=%22.6%22/%3E%0A%3Cpath d=%22M-4 200c40-30 70 30 120 0s80-10 128 10%22 opacity=%22.45%22/%3E%0A%3C/g%3E%0A%3Cg opacity=%22.7%22%3E%3Cpath d=%22M98 30c-8-10 8-16 0-26M120 34c-8-10 8-16 0-26M142 30c-8-10 8-16 0-26%22/%3E%3C/g%3E%0A%3Cg opacity=%22.55%22%3E%3Cpath d=%22M34 128c-18-4-26-26-12-40 8-8 20-9 28-4 2-18 18-30 36-26 12 3 20 11 23 21%22/%3E%3Cpath d=%22M196 84c14-4 30 6 31 22 1 12-8 22-20 24%22/%3E%3Cpath d=%22M52 128h128%22 stroke-dasharray=%222 7%22/%3E%3C/g%3E%0A%3Cpath d=%22M44 168c0-38 32-64 76-64s76 26 76 64z%22/%3E%0A%3Cpath d=%22M60 160c4-24 26-40 60-40%22 opacity=%22.5%22/%3E%0A%3Cg stroke-width=%223.6%22%3E%3Cpath d=%22M76 130l3 1.5M100 118l3 1.5M126 116l3 1.5M152 126l3 1.5M112 138l3 1.5M140 142l3 1.5M88 148l3 1.5%22/%3E%3C/g%3E%0A%3Cpath d=%22M38 178c6 9 13 9 19 0s13-9 19 0 13 9 19 0 13-9 19 0 13 9 19 0 13-9 19 0 13 9 19 0 13-9 19 0%22/%3E%0A%3Cg opacity=%22.85%22%3E%3Cellipse cx=%2282%22 cy=%22196%22 rx=%2222%22 ry=%227%22/%3E%3Cellipse cx=%22124%22 cy=%22197%22 rx=%2222%22 ry=%227%22/%3E%3Cellipse cx=%22166%22 cy=%22196%22 rx=%2222%22 ry=%227%22/%3E%3Cpath d=%22M70 196h24M112 197h24M154 196h24%22 opacity=%22.5%22/%3E%3C/g%3E%0A%3Cpath d=%22M40 208l20 15 20-15 20 15 20-15 20 15 20-15 20 15 20-15%22 opacity=%22.8%22/%3E%0A%3Crect x=%2240%22 y=%22228%22 width=%22160%22 height=%2220%22 rx=%2210%22/%3E%0A%3Cpath d=%22M54 238h40M110 238h30%22 opacity=%22.5%22/%3E%0A%3Cpath d=%22M44 256h152c0 18-12 28-28 28H72c-16 0-28-10-28-28z%22/%3E%0A%3Cpath d=%22M62 270h60%22 opacity=%22.5%22/%3E%0A%3Cg opacity=%22.7%22 stroke-width=%221.8%22%3E%3Cpath d=%22M206 190v14M199 197h14%22/%3E%3Cpath d=%22M26 220v10M21 225h10%22/%3E%3Cpath d=%22M214 250v8M210 254h8%22/%3E%3C/g%3E%0A%3C/svg%3E") no-repeat center/contain;opacity:.6;-webkit-mask-image:linear-gradient(135deg,#000 15%,transparent 45%,#000 65%,transparent 90%);mask-image:linear-gradient(135deg,#000 15%,transparent 45%,#000 65%,transparent 90%);pointer-events:none}
+.burger{background:#fff;color:var(--green);border:0;border-radius:14px;padding:10px 16px;font-size:20px;line-height:1;box-shadow:0 2px 6px #0000001a}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:14px 18px;flex-wrap:wrap}
+.pill{background:#fff;border-radius:14px;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px #0000000f;font-weight:600;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;background:#2ecc4a}
+.shift{background:var(--yellow2);line-height:1.2}.shift small{display:block;font-weight:500;font-size:12px}
+.ok{color:#fff;background:var(--green);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
+.prnwrap{position:relative;margin-left:auto}
+.pill.prn{border:0;cursor:pointer;font-family:inherit;font-size:inherit;color:inherit}
+.ok.off{background:var(--red)}
+.prnbox{display:none;position:absolute;right:0;top:calc(100% + 8px);width:290px;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0003;padding:14px;z-index:20;font-size:14px}
+.prnbox.open{display:block}.prnbox h4{margin:0 0 10px}
+.prow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.prow b{text-align:right;word-break:break-word}.prow b.on{color:var(--green)}.prow b.no{color:var(--red)}
+.pbtn{margin-top:10px;width:100%;border:0;border-radius:10px;background:var(--green);color:#fff;padding:9px;font-weight:600}
+.pbtn.sm{margin:0;width:auto;padding:8px 12px}
+.prnbox label{display:block;margin-top:12px;font-size:12px;color:#777}
+.pman{display:flex;gap:6px;margin-top:4px}.pman input{flex:1;min-width:0;border:1px solid #d9dce5;border-radius:10px;padding:8px 10px;font:inherit}
+.prnbox small{display:block;margin-top:8px;color:#888;font-size:12px}
+.content{flex:1;overflow:auto;padding:0 18px 18px}
+button,input,select{max-width:100%}
+.seg button,.ch2,.pill,.menu a{white-space:nowrap}
+@media(max-width:1500px),(max-height:820px){
+ .side{width:184px}.logo{padding:14px 8px 10px}.logo .ic{font-size:34px}.logo b{font-size:21px}.logo b span{font-size:23px}.logo b::after{font-size:12px}
+ .menu a{padding:10px 12px;gap:10px;font-size:14px}.menu a i{font-size:17px;width:20px}
+ .me{padding:10px}.av{width:36px;height:36px;font-size:18px}.exit{padding:8px;font-size:14px}
+ .top{padding:8px 14px;gap:10px}.pill{padding:7px 12px;font-size:13px;border-radius:12px}.burger{padding:7px 12px;font-size:17px}
+ .content{padding:0 14px 14px}
+}
+@media(max-width:1300px),(max-height:700px){
+ .side{width:164px}.menu a{padding:8px 10px;font-size:13px}.logo .ic{font-size:28px}.logo b{font-size:18px}.logo b span{font-size:20px}
+ .logo b::after{display:none}.pill{padding:6px 10px;font-size:12px}.pill.prn{display:none}
+}
+{% block css %}{% endblock %}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><div class="ic"><span class="mi">restaurant</span></div><b>Aka-Uka<span>Kafe</span></b></div>
+  <nav class="menu">
+    <a href="{% url 'seller:index' %}" class="{% if active == 'pos' %}on{% endif %}"><i class="mi">shopping_cart</i>Sotuv</a>
+    <a href="{% url 'seller:orders' %}" class="{% if active == 'orders' %}on{% endif %}"><i class="mi">receipt_long</i>Buyurtmalar tarixi</a>
+    <a href="#"><i class="mi">settings</i>Sozlamalar</a>
+  </nav>
+  <div class="me">
+    <div class="u"><div class="av"><span class="mi">person</span></div><div><b>{{ me_name|default:"Sotuvchi" }}</b><small>Sotuvchi</small></div></div>
+    {% if me_role %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="exit"><i class="mi">logout</i> Chiqish</button></form>
+    {% else %}<a class="exit" href="#" title="Login hozircha o'chirilgan"><i class="mi">logout</i> Chiqish</a>{% endif %}
+  </div>
+</aside>
+<div class="main">
+  <div class="top">
+    <button class="burger" id="burger" title="Menyuni ochish/yopish"><span class="mi">menu</span></button>
+    <div class="pill"><span class="mi">calendar_month</span> Bugun: <span id="date"></span> &nbsp;|&nbsp; <span class="mi">schedule</span> <span id="time"></span></div>
+    <div class="prnwrap">
+      <button type="button" class="pill prn" id="prnBtn" title="Printer holati"><span class="mi">print</span> <span id="prnName">Chek printer</span> <span class="ok off" id="prnIco"><span class="mi">close</span></span></button>
+      <div class="prnbox" id="prnBox">
+        <h4><span class="mi">print</span> Chek printer</h4>
+        <div class="prow"><span>Holati:</span><b id="prnState">Ulanmagan</b></div>
+        <div class="prow"><span>Nomi:</span><b id="prnFull">—</b></div>
+        <button type="button" class="pbtn" id="prnPick"><span class="mi">usb</span> USB printerni tanlash</button>
+        <label>Yoki nomini qo'lda kiriting:</label>
+        <div class="pman"><input id="prnInput" placeholder="Masalan: XP-80C" maxlength="40"><button type="button" class="pbtn sm" id="prnSave">Saqlash</button></div>
+        <small id="prnHint"></small>
+      </div>
+    </div>
+  </div>
+  {% block body %}{% endblock %}
+</div>
+<script>
+if(localStorage.getItem("side")==="0")document.body.classList.add("collapsed");
+document.getElementById("burger").onclick=()=>{const c=document.body.classList.toggle("collapsed");localStorage.setItem("side",c?"0":"1")};
+function tick(){const d=new Date(),p=n=>String(n).padStart(2,'0');
+document.getElementById('date').textContent=p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
+document.getElementById('time').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+tick();setInterval(tick,1000);
+(function(){
+const $=id=>document.getElementById(id),KEY='printerName';
+let usbDev=null;
+function render(){
+  const name=usbDev?(usbDev.productName||'USB printer'):(localStorage.getItem(KEY)||'');
+  const on=!!usbDev;
+  $('prnIco').firstChild.textContent=on?'check':'close';$('prnIco').classList.toggle('off',!on);
+  $('prnState').textContent=on?'Ulangan':'Ulanmagan';$('prnState').className=on?'on':'no';
+  $('prnFull').textContent=name||'—';
+  $('prnName').textContent=name||'Chek printer';
+  $('prnInput').value=localStorage.getItem(KEY)||'';
+}
+function setDev(d){usbDev=d;if(d&&d.productName)localStorage.setItem(KEY,d.productName);render()}
+$('prnBtn').onclick=e=>{e.stopPropagation();$('prnBox').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('.prnwrap'))$('prnBox').classList.remove('open')});
+$('prnSave').onclick=()=>{localStorage.setItem(KEY,$('prnInput').value.trim());render()};
+$('prnPick').onclick=async()=>{
+  if(!navigator.usb){$('prnHint').textContent="Bu brauzer USB'ni qo'llamaydi. Chrome yoki Edge'dan foydalaning.";return}
+  try{setDev(await navigator.usb.requestDevice({filters:[{classCode:7}]}));$('prnHint').textContent=''}
+  catch(e){$('prnHint').textContent=e.name==='NotFoundError'?'Printer tanlanmadi yoki USB printer topilmadi.':'Xatolik: '+e.message}
+};
+if(navigator.usb){
+  navigator.usb.getDevices().then(l=>{const d=l.find(x=>x.deviceClass===7||(x.configurations||[]).some(c=>(c.interfaces||[]).some(i=>(i.alternates||[]).some(a=>a.interfaceClass===7))));if(d)setDev(d)});
+  navigator.usb.addEventListener('connect',e=>setDev(e.device));
+  navigator.usb.addEventListener('disconnect',e=>{if(usbDev===e.device){usbDev=null;render()}});
+}else $('prnHint').textContent="USB aniqlash faqat Chrome/Edge'da ishlaydi.";
+render();
+})();
+</script>
+{% block js %}{% endblock %}
+</body>
+</html>

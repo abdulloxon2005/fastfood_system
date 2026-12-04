@@ -1,0 +1,39 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 2px 10px #1f24330a}
+.kpi .ico{width:48px;height:48px}
+.kpi small{color:var(--mut);display:block;margin-bottom:2px}.kpi .v{font-size:24px;font-weight:800;line-height:1.2}.kpi .s{color:var(--mut);font-size:12px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two .card{margin:0}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.tp{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.tp:last-child{border:0}
+.tp .thumb{width:46px;height:46px;border-radius:12px;font-size:22px}.tp b{display:block}.tp small{color:var(--mut)}.tp .r{margin-left:auto;text-align:right}
+.rk2{width:22px;height:22px;border-radius:50%;background:var(--orl);color:var(--or);display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0}
+.rk2.low{background:#fde5e3;color:#b3261e}
+</style>
+<div class="ph"><h2>Dashboard</h2><span class="badge b-info">Bugun · {{ today|date:"d.m.Y" }}</span></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="ico"><span class="mi">payments</span></div><div><small>Bugun sotildi</small><div class="v money">{{ f.revenue }} so'm</div>
+    <div class="s">{{ f.orders }} ta buyurtma · {{ f.qty }} ta mahsulot</div></div></div>
+  <div class="kpi"><div class="ico"><span class="mi">trending_up</span></div><div><small>Foyda</small><div class="v money">{{ f.gross }} so'm</div>
+    <div class="s">Tushum − xom ashyo ({{ f.gross_margin }}%)</div></div></div>
+  <div class="kpi"><div class="ico" style="background:#fff1d1;color:#8d6100"><span class="mi">lunch_dining</span></div><div><small>Xom ashyoga ketgan</small><div class="v money">{{ f.cogs }} so'm</div>
+    <div class="s">Sotilgan mahsulotlar tannarxi</div></div></div>
+</div>
+
+<div class="two">
+  <div class="card"><h3><span class="mi">local_fire_department</span> Eng ko'p sotilayotgan</h3>
+    {% for t in most %}<div class="tp"><span class="rk2">{{ forloop.counter }}</span>
+      <div class="thumb">{% if t.image %}<img src="{{ t.image }}" alt="">{% else %}<span class="mi">lunch_dining</span>{% endif %}</div>
+      <div><b>{{ t.name }}</b><small>{{ t.q }} ta sotildi</small></div><div class="r"><b>{{ t.rev }}</b><small>so'm</small></div></div>
+    {% empty %}<div class="empty"><span class="mi">lunch_dining</span>Bugun hali sotuv yo'q</div>{% endfor %}</div>
+  <div class="card"><h3><span class="mi">trending_down</span> Eng kam sotilayotgan</h3>
+    {% for t in least %}<div class="tp"><span class="rk2 low">{{ forloop.counter }}</span>
+      <div class="thumb">{% if t.image %}<img src="{{ t.image }}" alt="">{% else %}<span class="mi">lunch_dining</span>{% endif %}</div>
+      <div><b>{{ t.name }}</b><small>{{ t.q }} ta sotildi</small></div><div class="r"><b>{{ t.rev }}</b><small>so'm</small></div></div>
+    {% empty %}<div class="empty"><span class="mi">lunch_dining</span>Bugun hali sotuv yo'q</div>{% endfor %}</div>
+</div>
+{% endblock %}

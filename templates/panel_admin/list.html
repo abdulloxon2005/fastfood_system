@@ -1,0 +1,71 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<style>.pr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#f4f8f7;border-radius:12px;padding:8px 10px;text-align:center}.pr3 small{display:block;color:var(--mut);font-size:11px}.pr3 b{font-size:14px}.pr3 .pos{color:#1b7a44}.pr3 .neg{color:#b3261e}</style>
+<div class="ph"><h2>{% if kind == 'category' %}Kategoriyalar{% elif kind == 'product' %}Mahsulotlar{% else %}Foydalanuvchilar{% endif %}
+  <small style="color:var(--mut);font-weight:500;font-size:14px"> · {{ objects|length }} ta</small></h2>
+  <div class="sp"><a class="btn" href="{% url 'panel_admin:add' kind %}"><span class="mi">{% if kind == 'user' %}person_add{% else %}add{% endif %}</span>Qo'shish</a></div></div>
+
+{% if kind == 'product' %}
+<div class="grid" style="margin-bottom:18px">
+  <div class="card"><span class="ico"><span class="mi">lunch_dining</span></span><div><small>Jami mahsulot turlari</small><div class="stat">{{ n_all }} xil</div></div></div>
+  <div class="card"><span class="ico"><span class="mi">check_circle</span></span><div><small>Sotuvda</small><div class="stat">{{ n_active }} ta</div></div></div>
+  <div class="card"><span class="ico" style="background:#e9eded;color:#5a6a70"><span class="mi">block</span></span><div><small>Yashirin (sotuvda emas)</small><div class="stat">{{ n_hidden }} ta</div></div></div>
+  <div class="card"><span class="ico"><span class="mi">category</span></span><div><small>Kategoriyalar</small><div class="stat">{{ n_categories }} ta</div></div></div>
+</div>
+<div class="fbar">
+  <label class="q"><span class="mi">search</span><input id="pq" placeholder="Mahsulot qidirish..."></label>
+  <div class="chips" id="pchips"><button type="button" class="on" data-c="">Hammasi · {{ n_all }}</button>{% for c in categories %}<button type="button" data-c="{{ c.id }}">{{ c.name }} · {{ c.n }}</button>{% endfor %}</div>
+</div>
+<div class="cards" id="plist">
+{% for o in objects %}<div class="ccard" data-s="{{ o.name|lower }} {{ o.category.name|lower }}" data-c="{{ o.category_id }}" {% if not o.is_active %}style="opacity:.6"{% endif %}>
+  <div class="thumb" style="width:100%;height:130px;border-radius:14px;font-size:60px">{% if o.image %}<img src="{{ o.image.url }}" alt="">{% else %}{{ o.emoji }}{% endif %}</div>
+  <div><small>{{ o.category }}</small><h4>{{ o.name }}</h4></div>
+  <div class="pr3"><div><small>Tannarx</small><b>{{ o.cost_price }}</b></div><div><small>Sotuv narxi</small><b style="color:var(--or)">{{ o.price }}</b></div>
+    <div><small>Foyda</small><b class="{% if o.price < o.cost_price %}neg{% else %}pos{% endif %}">{{ o.profit }}</b></div></div>
+  {% if not o.is_active %}<div class="meta"><span class="badge b-gray">Yashirin</span></div>{% endif %}
+  <div class="acts"><a class="btn gray sm" href="{% url 'panel_admin:edit' kind o.pk %}"><span class="mi">edit</span>Tahrirlash</a><a class="btn red sm" href="{% url 'panel_admin:delete' kind o.pk %}"><span class="mi">delete</span></a></div></div>
+{% empty %}<div class="card" style="grid-column:1/-1"><div class="empty"><span class="mi">lunch_dining</span>Hozircha mahsulot yo'q</div></div>{% endfor %}
+</div>
+<script>
+(function(){const q=document.getElementById('pq');let cat='';
+function f(){const v=q.value.toLowerCase();document.querySelectorAll('#plist .ccard').forEach(c=>{c.style.display=(c.dataset.s.includes(v)&&(!cat||c.dataset.c===cat))?'':'none'})}
+q.oninput=f;document.querySelectorAll('#pchips button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;document.querySelectorAll('#pchips button').forEach(x=>x.classList.toggle('on',x===b));f()})})();
+</script>
+
+{% elif kind == 'category' %}
+<div class="cards">
+{% for o in objects %}<div class="ccard" data-s="{{ o.name|lower }}">
+  <div class="top2"><div class="thumb">{% if o.image %}<img src="{{ o.image.url }}" alt="">{% else %}{{ o.emoji }}{% endif %}</div>
+    <div><h4>{{ o.name }}</h4><small>{{ o.n }} ta mahsulot</small></div></div>
+  <div class="acts"><a class="btn gray sm" href="{% url 'panel_admin:edit' kind o.pk %}"><span class="mi">edit</span>Tahrirlash</a><a class="btn red sm" href="{% url 'panel_admin:delete' kind o.pk %}"><span class="mi">delete</span></a></div></div>
+{% empty %}<div class="card" style="grid-column:1/-1"><div class="empty"><span class="mi">category</span>Hozircha kategoriya yo'q</div></div>{% endfor %}
+</div>
+
+{% else %}
+<style>
+.ulist{padding:6px 8px}
+.ulist .tbl td{vertical-align:middle}
+.ulist .who{display:flex;align-items:center;gap:12px}
+.ulist .who .avatar{width:42px;height:42px;font-size:17px}
+.ulist .who b{display:block}.ulist .who small{color:var(--mut)}
+.ulist tr.fz td{background:#f1f6fa}.ulist tr.fz .avatar{background:#9db8cc}
+.ulist .acts{display:flex;gap:6px;justify-content:flex-end;align-items:center}.ulist .acts form{margin:0}
+</style>
+<div class="card ulist"><table class="tbl">
+<tr><th>Foydalanuvchi</th><th>Telefon</th><th>Roli</th><th>Buyurtmalar</th><th>Parol</th><th>Holati</th><th></th></tr>
+{% for o in objects %}<tr class="{% if o.is_frozen %}fz{% endif %}" data-s="{{ o.first_name|lower }} {{ o.last_name|lower }} {{ o.phone }}">
+  <td><div class="who"><div class="avatar">{{ o.first_name|slice:":1" }}</div><div><b>{{ o.first_name }} {{ o.last_name }}</b></div></div></td>
+  <td style="white-space:nowrap">{{ o.phone }}</td>
+  <td>{% if o.role == 'admin' %}<span class="badge b-info"><span class="mi">admin_panel_settings</span>Admin</span>{% else %}<span class="badge b-ok"><span class="mi">storefront</span>Sotuvchi</span>{% endif %}</td>
+  <td>{{ o.n }} ta</td>
+  <td>{% if o.password %}<span class="badge b-ok"><span class="mi">check</span>Bor</span>{% else %}<span class="badge b-bad">Yo'q</span>{% endif %}</td>
+  <td>{% if o.is_frozen %}<span class="badge" style="background:#dcecf7;color:#1c5d8c"><span class="mi">ac_unit</span>Muzlatilgan</span>{% else %}<span class="badge b-ok">Faol</span>{% endif %}</td>
+  <td><div class="acts">
+    <a class="btn gray sm" href="{% url 'panel_admin:edit' kind o.pk %}" title="Tahrirlash"><span class="mi">edit</span>Tahrirlash</a>
+    <form method="post" action="{% url 'panel_admin:freeze_user' o.pk %}">{% csrf_token %}<button class="btn sm {% if not o.is_frozen %}gray{% endif %}" title="{% if o.is_frozen %}Muzlatishni bekor qilish{% else %}Muzlatish{% endif %}" onclick="return confirm('{% if o.is_frozen %}Qayta faollashtirilsinmi?{% else %}Muzlatilsinmi? U tizimga kira olmaydi.{% endif %}')"><span class="mi">{% if o.is_frozen %}lock_open{% else %}ac_unit{% endif %}</span>{% if o.is_frozen %}Faollashtirish{% else %}Muzlatish{% endif %}</button></form>
+    <a class="btn red sm" href="{% url 'panel_admin:delete' kind o.pk %}" title="O'chirish"><span class="mi">delete</span></a></div></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><span class="mi">group</span>Hozircha foydalanuvchi yo'q</div></td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

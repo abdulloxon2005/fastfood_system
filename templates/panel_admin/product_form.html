@@ -1,0 +1,85 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}{% if form.instance.pk %}Mahsulotni tahrirlash{% else %}Yangi mahsulot{% endif %}{% endblock %}
+{% block content %}
+<style>
+.pf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:18px;align-items:start;max-width:1000px}
+@media(max-width:900px){.pf{grid-template-columns:1fr}}
+.pf .card{margin:0 0 18px}
+.pf h3{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:16px}.pf h3 .mi{color:var(--or)}
+.pf .fld{margin:0 0 14px}.pf .fld:last-child{margin-bottom:0}
+.pf label.l{display:block;font-size:13px;font-weight:600;color:#4a5a60;margin-bottom:5px}
+.pf input[type=text],.pf input[type=number],.pf select{width:100%;height:44px}
+.pf .hint{color:var(--mut);font-size:12px;margin-top:4px;display:block}
+.pf .err{color:#b3261e;font-size:12px;margin-top:4px;display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sfx{position:relative}.sfx input{padding-right:52px!important}.sfx em{position:absolute;right:12px;top:12px;font-style:normal;color:var(--mut);font-size:13px}
+.calc{display:flex;align-items:center;gap:12px;background:#eaf7ef;border-radius:14px;padding:12px 16px;margin-top:14px}
+.calc.neg{background:#fdeeed}.calc b{font-size:20px;color:#1b7a44}.calc.neg b{color:#b3261e}.calc small{color:var(--mut);display:block}.calc .pc{margin-left:auto;text-align:right}
+.pic{height:230px;border-radius:16px;background:#f6f9f8;border:2px dashed #cfdcda;display:grid;place-items:center;overflow:hidden;font-size:80px;position:relative}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px;background:#fff}
+.pic .mi{font-size:56px;color:#9db8b3}
+.up{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.up label.btn{margin:0;cursor:pointer}.up input[type=file]{display:none}
+.sw{display:flex;align-items:center;gap:12px;cursor:pointer;margin:0}
+.sw input{display:none}.sw .tr{width:46px;height:26px;border-radius:20px;background:#cfd8d6;position:relative;transition:.15s;flex-shrink:0}
+.sw .tr::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px #0003}
+.sw input:checked+.tr{background:var(--or)}.sw input:checked+.tr::after{left:23px}
+.sw b{display:block;font-size:14px}.sw small{color:var(--mut)}
+.bar2{display:flex;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:12px 0}
+</style>
+<div class="ph"><a class="btn gray sm" href="{% url 'panel_admin:list' 'product' %}"><span class="mi">arrow_back</span>Orqaga</a>
+  <h2>{% if form.instance.pk %}Mahsulotni tahrirlash{% else %}Yangi mahsulot qo'shish{% endif %}</h2></div>
+
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors }}</div>{% endif %}
+<div class="pf">
+  <div>
+    <div class="card"><h3><span class="mi">lunch_dining</span> Asosiy ma'lumot</h3>
+      <div class="fld"><label class="l" for="{{ form.name.id_for_label }}">Nomi</label>{{ form.name }}{% if form.name.errors %}<span class="err">{{ form.name.errors|join:" " }}</span>{% endif %}</div>
+      <div class="row2">
+        <div class="fld"><label class="l" for="{{ form.category.id_for_label }}">Kategoriya</label>{{ form.category }}{% if form.category.errors %}<span class="err">{{ form.category.errors|join:" " }}</span>{% endif %}</div>
+        <div class="fld"><label class="l" for="{{ form.emoji.id_for_label }}">Belgi (emoji)</label>{{ form.emoji }}<span class="hint">Rasm bo'lmasa shu ko'rinadi</span></div>
+      </div></div>
+
+    <div class="card"><h3><span class="mi">payments</span> Narxlar</h3>
+      <div class="row2">
+        <div class="fld"><label class="l" for="{{ form.cost_price.id_for_label }}">Tannarxi (xom ashyo)</label><div class="sfx">{{ form.cost_price }}<em>so'm</em></div>
+          {% if form.cost_price.errors %}<span class="err">{{ form.cost_price.errors|join:" " }}</span>{% endif %}<span class="hint">Faqat admin ko'radi</span></div>
+        <div class="fld"><label class="l" for="{{ form.price.id_for_label }}">Sotuv narxi</label><div class="sfx">{{ form.price }}<em>so'm</em></div>
+          {% if form.price.errors %}<span class="err">{{ form.price.errors|join:" " }}</span>{% endif %}<span class="hint">Sotuvchi oynasi va chekda shu narx chiqadi</span></div>
+      </div>
+      <div class="calc" id="calc"><div><small>Bitta mahsulotdan foyda</small><b id="cp">0 so'm</b></div><div class="pc"><small>Rentabellik</small><b id="cm">0%</b></div></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card"><h3><span class="mi">add_photo_alternate</span> Rasm</h3>
+      {% with img=form.image.value %}
+      <div class="pic" id="prev">{% if img %}<img src="{{ img.url }}" alt="">{% else %}<span class="mi">add_photo_alternate</span>{% endif %}</div>
+      <div class="up"><label class="btn gray sm" for="imgin"><span class="mi">add_photo_alternate</span>Rasm tanlash</label>
+        <input type="file" name="{{ form.image.html_name }}" accept="image/*" id="imgin">
+        {% if img %}<label class="btn red sm"><input type="checkbox" name="{{ form.image.html_name }}-clear" style="display:inline;width:auto"> Olib tashlash</label>{% endif %}</div>
+      {% endwith %}
+      <span class="hint" style="margin-top:8px">PNG yoki JPG. Rasm qutiga sig'adigan qilib ko'rsatiladi.</span>
+      {% if form.image.errors %}<span class="err">{{ form.image.errors|join:" " }}</span>{% endif %}</div>
+
+    <div class="card"><h3><span class="mi">check_circle</span> Holati</h3>
+      <label class="sw"><input type="checkbox" name="{{ form.is_active.html_name }}" {% if form.is_active.value %}checked{% endif %}><span class="tr"></span>
+        <span><b>Sotuvda</b><small>O'chirilsa, sotuvchi oynasida ko'rinmaydi</small></span></label></div>
+  </div>
+</div>
+<div class="bar2"><button class="btn"><span class="mi">save</span>Saqlash</button><a class="btn gray" href="{% url 'panel_admin:list' 'product' %}">Bekor qilish</a></div>
+</form>
+<script>
+(function(){
+const fi=document.getElementById('imgin');
+if(fi)fi.onchange=()=>{const f=fi.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{document.getElementById('prev').innerHTML='<img src="'+e.target.result+'" alt="">'};r.readAsDataURL(f)};
+const c=document.getElementById('id_cost_price'),p=document.getElementById('id_price'),box=document.getElementById('calc');
+const fmt=n=>Number(n).toLocaleString('ru-RU');
+function upd(){const cost=+c.value||0,price=+p.value||0,pr=price-cost;
+ document.getElementById('cp').textContent=fmt(pr)+" so'm";
+ document.getElementById('cm').textContent=(price?Math.round(pr*1000/price)/10:0)+'%';
+ box.classList.toggle('neg',pr<0)}
+c.addEventListener('input',upd);p.addEventListener('input',upd);upd();
+})();
+</script>
+{% endblock %}

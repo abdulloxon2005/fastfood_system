@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="UTF-8"><title>Chek #{{ o.id }}</title>
+<style>
+body{font-family:"Courier New",monospace;font-size:13px;width:280px;margin:0 auto;padding:10px;color:#000}
+h2{text-align:center;margin:0 0 4px}.c{text-align:center}
+hr{border:0;border-top:1px dashed #000;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{padding:2px 0;vertical-align:top}.r{text-align:right;white-space:nowrap}
+.t{font-weight:700;font-size:15px}
+@media print{@page{margin:0}}
+</style></head>
+<body{% if not embed %} onload="window.print()"{% endif %}>
+<h2>Aka-Uka Kafe</h2>
+<div class="c">Chek #{{ o.id }} (nusxa)</div>
+{% if group and group.is_extra %}<div class="c"><b>#{{ group.root }} buyurtmaning davomi</b></div>{% endif %}
+<hr>
+<div>Sana: {{ o.created_at|date:"d.m.Y H:i" }}</div>
+<div>Turi: {{ o.get_order_type_display }}</div>
+<div>To'lov: {{ o.get_payment_display }}</div>
+<div>Holati: {% if o.is_cancelled %}BEKOR QILINGAN{% elif o.is_paid %}To'langan{% else %}TO'LANMAGAN{% endif %}</div>
+{% if o.employee %}<div>Sotuvchi: {{ o.employee }}</div>{% endif %}
+<hr>
+<table>{% for i in o.items.all %}
+<tr><td colspan="2">{{ i.name }}</td></tr>
+<tr><td>{{ i.qty }} × {{ i.price }}</td><td class="r">{{ i.subtotal }}</td></tr>{% endfor %}</table>
+<hr>
+{% if o.order_type == 'delivery' %}<table><tr><td>Mahsulotlar:</td><td class="r">{{ subtotal }} so'm</td></tr>
+<tr><td>Dostavka:</td><td class="r">{% if o.delivery_fee %}{{ o.delivery_fee }} so'm{% else %}BEPUL{% endif %}</td></tr></table><hr>{% endif %}
+<table><tr class="t"><td>JAMI:</td><td class="r">{{ o.total }} so'm</td></tr></table>
+{% if group %}<table style="margin-top:4px"><tr><td>Umumiy hisob (#{{ group.root }} + qo'shimchalar, {{ group.count }} ta):</td><td class="r"><b>{{ group.total }} so'm</b></td></tr></table>{% endif %}
+{% if o.note %}<hr><div>Izoh: {{ o.note }}</div>{% endif %}
+<hr>
+<div class="c"><b>Yetkazib berish:</b><br>+998 99 729 11 11<br>+998 93 109 44 44</div>
+<div class="c" style="margin-top:6px"><b>Taklif va shikoyatlar uchun:</b><br>+998 90 254 03 03</div>
+<hr><div class="c">Rahmat! Yana kutamiz!</div>
+</body></html>

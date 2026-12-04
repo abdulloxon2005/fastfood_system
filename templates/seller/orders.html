@@ -1,0 +1,48 @@
+{% extends 'seller/layout.html' %}
+{% block title %}Buyurtmalar tarixi{% endblock %}
+{% block css %}
+.o{background:#fff;border-radius:14px;padding:14px 18px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+.o h4{margin:0 0 6px;display:flex;justify-content:space-between}.o ul{margin:6px 0 0;padding-left:18px;color:#555}
+.pr{margin-left:10px;background:#1f7a43;color:#fff;text-decoration:none;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.paid{border:0;background:#12a63a;color:#fff;cursor:pointer;font-family:inherit}
+.cx{border:0;background:#e53935;color:#fff;cursor:pointer;font-family:inherit}
+.tag.np{background:#fde0e0;color:#c62828;font-weight:600}
+.ex{margin-left:34px;border-left:4px solid #1f7a43}.grp{background:#e3f3e8;color:#14663a;border-radius:8px;padding:6px 12px;margin-top:8px;font-weight:700;display:flex;justify-content:space-between}
+.srch{display:flex;gap:8px;align-items:center}.srch input{flex:1;height:48px;font-size:18px;font-weight:700;padding:0 14px;border:2px solid #cfd8d6;border-radius:12px;font-family:inherit}.srch input:focus{outline:0;border-color:#1f7a43}
+.srch button,.srch a{height:48px;display:inline-flex;align-items:center;gap:6px;padding:0 18px;border:0;border-radius:12px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer;text-decoration:none}
+.srch button{background:#1f7a43;color:#fff}.srch a{background:#e7ecec;color:#333}
+.res{background:#fff4d9;color:#7a5600;border-radius:10px;padding:10px 14px;margin-top:10px;font-weight:700;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.res.ok{background:#e3f3e8;color:#14663a}.res.no{background:#fde0e0;color:#c62828}
+.tag{background:#e3f3e8;color:#14663a;border-radius:8px;padding:2px 8px;font-size:12px;margin-left:6px}
+{% endblock %}
+{% block body %}
+<div class="content">
+{% for m in messages %}<div class="o" style="background:{% if m.tags == 'error' %}#fdeaea{% else %}#e8f7ec{% endif %}">{{ m }}</div>{% endfor %}
+<div class="o"><h4><span>Bugun: {{ count }} ta buyurtma <small style="color:#888;font-weight:400">(bekor qilish: {{ cancel_minutes }} daqiqa ichida)</small></span><span>{{ total }} so'm</span></h4></div>
+<div class="o"><form method="get" class="srch"><input name="q" value="{{ q }}" placeholder="Buyurtma raqami (masalan: 125)" inputmode="numeric" pattern="[0-9#]*" autocomplete="off" autofocus>
+  <button><span class="mi">search</span> Qidirish</button>{% if q %}<a href="{% url 'seller:orders' %}"><span class="mi">close</span> Tozalash</a>{% endif %}</form>
+{% if q %}{% if found %}<div class="res {% if unpaid_sum %}{% else %}ok{% endif %}"><span>#{{ q }} {% if orders|length > 1 %}va unga bog'langan buyurtmalar{% endif %}</span><span>{% if unpaid_sum %}To'lanishi kerak: {{ unpaid_sum }} so'm{% else %}Hammasi to'langan{% endif %}</span></div>
+{% else %}<div class="res no"><span>#{{ q }} raqamli buyurtma bugun topilmadi</span></div>{% endif %}{% endif %}</div>
+{% for o in orders %}
+<div class="o{% if o.is_extra %} ex{% endif %}"><h4><span>#{{ o.id }}{% if o.is_extra %} <span class="tag">#{{ o.parent_id }} ga qo'shimcha</span>{% endif %} · {{ o.created_at|time:"H:i" }}<span class="tag">{{ o.get_order_type_display }}</span><span class="tag">{{ o.get_payment_display }}</span><span class="tag {% if not o.is_paid %}np{% endif %}">{% if o.is_paid %}<span class="mi">check_circle</span> To'langan{% else %}<span class="mi">cancel</span> To'lanmagan{% endif %}</span></span><span>{{ o.total }} so'm {% if o.is_cancelled %}<span class="tag np"><span class="mi">block</span> Bekor qilingan</span>{% else %}{% if not o.is_paid %}<form method="post" action="{% url 'seller:mark_paid' o.id %}" style="display:inline">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}"><button class="pr paid"><span class="mi">payments</span> To'landi</button></form>{% endif %}{% if o.can_cancel %}<form method="post" action="{% url 'seller:cancel_order' o.id %}" style="display:inline" onsubmit="return confirm('#{{ o.id }} buyurtma bekor qilinsinmi?')">{% csrf_token %}<button class="pr cx"><span class="mi">close</span> Bekor qilish ({{ o.left_min }} daq)</button></form>{% endif %}{% endif %}{% if not o.is_cancelled %}<a class="pr" style="background:#e08a00" href="{% url 'seller:index' %}?parent={{ o.id }}" title="Shu mijoz uchun qo'shimcha buyurtma"><span class="mi">add</span> Qo'shimcha</a>{% endif %}<button type="button" class="pr prbtn" style="border:0;cursor:pointer;font-family:inherit" data-id="{{ o.id }}"><span class="mi">print</span> Chek</button></span></h4>
+<ul>{% for i in o.items.all %}<li>{{ i.name }} × {{ i.qty }} = {{ i.subtotal }}</li>{% endfor %}</ul>
+{% if o.note %}<small><span class="mi">chat</span> {{ o.note }}</small>{% endif %}
+{% if o.n_extras %}<div class="grp"><span>#{{ o.id }} + {{ o.n_extras }} ta qo'shimcha — umumiy hisob</span><span>{{ o.group_total }} so'm</span></div>{% endif %}</div>
+{% empty %}{% if not q %}<div class="o">Bugun hali buyurtma yo'q.</div>{% endif %}{% endfor %}
+</div>
+{% endblock %}
+{% block js %}
+<script>
+/* Chek bitta nusxada chiqadi: yashirin freymda bir marta print; 4 soniya ichida qayta bosish e'tiborga olinmaydi */
+const RECEIPT_URL="{% url 'seller:receipt' 0 %}";
+document.querySelectorAll('.prbtn').forEach(b=>b.onclick=()=>{
+  if(b.disabled)return;b.disabled=true;b.style.opacity='.6';
+  setTimeout(()=>{b.disabled=false;b.style.opacity=''},4000);
+  const f=document.createElement('iframe');
+  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  let done=false;
+  f.onload=()=>{if(done)return;done=true;try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)};
+  f.src=RECEIPT_URL.replace('/0/','/'+b.dataset.id+'/')+'?embed=1';
+  document.body.appendChild(f);
+});
+</script>
+{% endblock %}

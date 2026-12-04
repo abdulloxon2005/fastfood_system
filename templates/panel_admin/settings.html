@@ -1,0 +1,75 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}Sozlamalar{% endblock %}
+{% block content %}
+<style>
+.sg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:18px;align-items:start;max-width:1000px}
+@media(max-width:900px){.sg{grid-template-columns:1fr}}
+.sg .card{margin:0 0 18px}
+.sg h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px}.sg h3 .mi{color:var(--or)}
+.sg .sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.sg label.l{display:block;font-size:13px;font-weight:600;color:#4a5a60;margin-bottom:5px}
+.sg .fld{margin-bottom:14px}.sg .hint{color:var(--mut);font-size:12px;margin-top:4px;display:block}
+.sg input[type=number],.sg input[type=password]{width:100%;height:44px}
+.sfx{position:relative}.sfx input{padding-right:56px!important}.sfx em{position:absolute;right:12px;top:12px;font-style:normal;color:var(--mut);font-size:13px}
+.sw{display:flex;align-items:center;gap:12px;cursor:pointer;margin:0 0 16px}
+.sw input{display:none}.sw .tr{width:46px;height:26px;border-radius:20px;background:#cfd8d6;position:relative;transition:.15s;flex-shrink:0}
+.sw .tr::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px #0003}
+.sw input:checked+.tr{background:var(--or)}.sw input:checked+.tr::after{left:23px}
+.sw b{display:block;font-size:14px}.sw small{color:var(--mut)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chips2{display:flex;gap:8px;margin-top:10px}
+.note{background:#f4f8f7;border-radius:12px;padding:12px 14px;color:#4a5a60;font-size:13px}
+.nt{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.nt:last-child{border:0}
+.nt .pw{font-family:Consolas,monospace;background:#fff4d9;color:#7a5600;border-radius:8px;padding:6px 10px;font-weight:700;font-size:15px;user-select:all}
+.nt form{margin:0 0 0 auto}
+.bar2{display:flex;gap:10px;padding:4px 0}
+</style>
+<div class="ph"><h2>Sozlamalar</h2></div>
+
+{% if superuser %}
+<div class="card" style="max-width:1000px;margin-bottom:18px;border-color:#f0d58a"><h3 style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span class="mi" style="color:#b07a00">notifications_active</span> Parol o'zgarishi xabarlari <span class="badge b-warn">{{ notices|length }}</span></h3>
+  <p style="color:var(--mut);font-size:13px;margin:0 0 8px">Adminlar o'z parolini almashtirganda shu yerda yangi parol ko'rinadi. "Ko'rildi" bosilgach, parol bu yerdan o'chiriladi.</p>
+  {% for n in notices %}<div class="nt"><div class="avatar" style="width:40px;height:40px;font-size:16px">{{ n.employee.first_name|slice:":1" }}</div>
+    <div><b>{{ n.employee }}</b><br><small style="color:var(--mut)">{{ n.employee.phone }} · {{ n.created_at|date:"d.m.Y H:i" }}</small></div>
+    <span class="pw">{{ n.new_password }}</span>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="dismiss"><input type="hidden" name="id" value="{{ n.pk }}"><button class="btn gray sm"><span class="mi">check</span>Ko'rildi</button></form></div>
+  {% empty %}<div class="empty" style="padding:18px"><span class="mi">check_circle</span>Yangi xabar yo'q</div>{% endfor %}
+</div>
+{% endif %}
+
+<div class="sg">
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="settings">
+    <div class="card"><h3><span class="mi">local_shipping</span> Dostavka (kuryer narxi)</h3>
+      <p class="sub">Sotuvda "Dostavka" tanlansa, kuryer narxi buyurtma summasiga qo'shiladi va chekda ko'rsatiladi.</p>
+      <label class="sw"><input type="checkbox" name="delivery_enabled" {% if st.delivery_enabled %}checked{% endif %}><span class="tr"></span>
+        <span><b>Dostavka yoqilgan</b><small>O'chirilsa, sotuvda "Dostavka" tugmasi chiqmaydi</small></span></label>
+      <div class="row2">
+        <div class="fld"><label class="l" for="df">Kuryer narxi</label><div class="sfx"><input type="number" id="df" name="delivery_fee" min="0" value="{{ st.delivery_fee }}"><em>so'm</em></div><span class="hint">0 bo'lsa, dostavka doim bepul</span></div>
+        <div class="fld"><label class="l" for="dff">Bepul dostavka chegarasi</label><div class="sfx"><input type="number" id="dff" name="delivery_free_from" min="0" value="{{ st.delivery_free_from }}"><em>so'm</em></div><span class="hint">Shu summadan boshlab bepul. 0 — o'chirilgan</span></div>
+      </div></div>
+
+    <div class="card"><h3><span class="mi">block</span> Buyurtmani bekor qilish vaqti</h3>
+      <p class="sub">Sotuvchi buyurtmani yaratilgandan so'ng shu vaqt ichida bekor qila oladi. 0 bo'lsa, bekor qilish o'chiriladi.</p>
+      <div class="fld" style="max-width:220px"><label class="l" for="cm">Vaqt</label><div class="sfx"><input type="number" id="cm" name="cancel_minutes" min="0" max="100000" value="{{ st.cancel_minutes }}"><em>daqiqa</em></div></div>
+      <div class="chips2">
+        <button type="button" class="btn gray sm" onclick="cm.value=5">5</button><button type="button" class="btn gray sm" onclick="cm.value=10">10</button>
+        <button type="button" class="btn gray sm" onclick="cm.value=15">15</button><button type="button" class="btn gray sm" onclick="cm.value=30">30</button>
+        <button type="button" class="btn gray sm" onclick="cm.value=60">60</button></div></div>
+    <div class="bar2"><button class="btn"><span class="mi">save</span>Saqlash</button></div>
+  </form>
+
+  <div class="card"><h3><span class="mi">lock</span> Parolni almashtirish</h3>
+    {% if can_change_pw %}
+    <p class="sub">Faqat o'z parolingizni almashtira olasiz. Almashtirsangiz, super adminga xabar boradi va yangi parol unga ko'rsatiladi.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="password">
+      <div class="fld"><label class="l" for="pc">Joriy parol</label><input type="password" id="pc" name="current" required autocomplete="current-password"></div>
+      <div class="fld"><label class="l" for="pn">Yangi parol</label><input type="password" id="pn" name="new" required minlength="4" autocomplete="new-password"><span class="hint">Kamida 4 ta belgi</span></div>
+      <div class="fld"><label class="l" for="pr">Yangi parolni takrorlang</label><input type="password" id="pr" name="repeat" required minlength="4" autocomplete="new-password"></div>
+      <button class="btn"><span class="mi">lock</span>Parolni almashtirish</button>
+    </form>
+    {% else %}
+    <div class="note">Siz super admin sifatida kirgansiz. Parolingizni Django admin (<code>/admin/</code>) orqali o'zgartiring.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

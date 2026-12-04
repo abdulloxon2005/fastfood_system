@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Aka-uka kafe{% endblock %}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f4f6;color:#222}
+header{background:#c62828;color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+header b{font-size:18px;margin-right:auto}header a{color:#fff;text-decoration:none;opacity:.9}header a:hover{opacity:1;text-decoration:underline}
+header form{margin:0}header button{background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+main{max-width:1000px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px #0001}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #eee}
+.btn{display:inline-block;background:#c62828;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;text-decoration:none;font-size:14px}
+.btn.gray{background:#777}.msg{padding:10px 14px;border-radius:6px;margin-bottom:12px;background:#e8f5e9}.msg.error{background:#ffebee}
+input,select{padding:7px;border:1px solid #ccc;border-radius:6px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.stat{font-size:28px;font-weight:700}.errorlist{color:#c62828;margin:0;padding-left:16px}
+form p{margin:10px 0}form label{display:block;font-size:13px;color:#555;margin-bottom:3px}
+</style>
+</head>
+<body>
+<header>
+<b>🍔 Aka-uka kafe</b>
+{% block nav %}{% endblock %}
+{% if me_role %}<span>{{ me_name }}</span>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Chiqish</button></form>{% endif %}
+</header>
+<main>
+{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

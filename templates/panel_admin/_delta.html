@@ -1,0 +1,1 @@
+{% if v is None %}<span class="delta eq">—</span>{% elif v > 0 %}<span class="delta up"><span class="mi">arrow_upward</span>{{ v }}%</span>{% elif v < 0 %}<span class="delta down"><span class="mi">arrow_downward</span>{{ v }}%</span>{% else %}<span class="delta eq">0%</span>{% endif %}

@@ -1,0 +1,207 @@
+{% extends 'seller/layout.html' %}
+{% block css %}
+.pos{flex:1;display:grid;grid-template-columns:1fr 380px;gap:16px;padding:0 18px;min-height:0}
+.left{display:flex;flex-direction:column;min-height:0}
+.cats{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.cat{background:#fff;border:2px solid transparent;border-radius:30px;padding:8px 18px;min-width:82px;text-align:center;font-weight:600;box-shadow:0 2px 6px #0000000f}
+.cat span{display:block;font-size:30px;line-height:1.2}
+.cat span img{width:30px;height:30px;object-fit:contain;display:block;margin:0 auto}.cat.on{background:var(--green);color:#fff;box-shadow:0 4px 10px #1f7a4355}
+.search{margin-left:auto;background:#fff;border-radius:30px;display:flex;align-items:center;gap:8px;padding:0 18px;box-shadow:0 2px 8px #0000000f;min-width:220px}
+.search input{border:0;outline:0;padding:16px 0;font-size:15px;width:100%;background:none}
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;align-content:start;padding:2px 2px 14px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0000001a;cursor:pointer;transition:transform .08s}
+.card:active{transform:scale(.97)}
+.pic{height:120px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#fffaf0,#f6e7c8)}
+.info{padding:10px 12px 12px;position:relative;min-height:84px}
+.info b{display:block;font-size:15px;padding-right:40px}.info small{font-size:15px;font-weight:700;display:block;margin-top:6px;color:var(--green)}
+.add{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--dark);color:#fff;font-size:22px;font-weight:700}
+.pic:has(img),.line .t:has(img){position:relative}
+.pic img,.line .t img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;display:block}
+.pic img.tall{inset:16px}.pic img.tall{width:calc(100% - 32px);height:calc(100% - 32px)}
+.line .t img.tall{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.pic:has(img){background:#fff}.line .t:has(img){background:#fff;overflow:hidden}
+.grid{grid-auto-rows:max-content}
+.card{padding:6px;min-height:min-content}
+.card .pic,.card .pic:has(img){margin:0;border-radius:12px;border:1px solid var(--line);background:#fff;padding:6px;overflow:hidden}
+.card .info{margin-top:6px;padding:4px 4px 2px;min-height:0;display:flex;flex-direction:column;gap:1px}
+.card .info b{padding-right:0;font-size:14px;line-height:1.2;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.card .pr2{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card .pr2 small{margin:0;white-space:nowrap;font-size:14px}
+.card .add{position:static;flex-shrink:0;width:30px;height:30px;margin:-2px 0 0;font-size:20px;line-height:1;padding:0}
+.empty{color:#888;padding:30px;text-align:center;grid-column:1/-1}
+.cart{background:#fff;border-radius:18px;box-shadow:0 2px 10px #0000001a;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ch{background:linear-gradient(135deg,#14663a,#0f4c2a);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:700}
+.clear{background:#ffffff1f;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:6px 12px;font-size:14px}
+.lines{flex:1;overflow:auto;padding:4px 14px}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .t{font-size:30px;width:48px;height:48px;background:#fffaf0;border-radius:10px;display:grid;place-items:center}
+.line .n{flex:1;min-width:0}.line .n b{display:block;font-size:14px}.line .n small{color:#c9942b;font-weight:600}
+.qty{display:flex;align-items:center;gap:10px;border:1px solid #d9dce5;border-radius:10px;padding:4px 10px}
+.qty button{border:0;background:none;font-size:18px;font-weight:700}
+.sum{width:62px;text-align:right;font-weight:700}
+.rm{border:0;background:#ffeaea;color:var(--red);border-radius:50%;width:26px;height:26px}
+.cempty{color:#999;text-align:center;padding:40px 0}
+.dlv{display:flex;justify-content:space-between;padding:6px 18px 0;font-size:14px;color:#555}.dlv b{color:var(--green)}.dlv b.free{color:#c9942b}
+.tot{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font-size:24px;font-weight:700;border-top:1px solid var(--line)}
+.tot span:last-child{color:var(--green);font-size:30px}
+.opts{padding:0 12px 6px}
+.opt{display:flex;align-items:center;gap:10px;background:#f4f7f5;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.opt label{font-weight:600;flex:1}
+.opt select,.opt input{border:0;border-radius:10px;padding:9px 10px;font-size:14px;background:#e3f3e8;font-family:inherit;outline:0}
+.opt input{background:#fff;border:1px solid #e1e3ea;width:60%}
+.row2 .opt,.opt.col{flex-direction:column;align-items:stretch;gap:6px}
+.row2 .opt label,.opt.col label{flex:none;font-size:13px}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:2px solid transparent;border-radius:10px;padding:9px 6px;font-size:14px;font-weight:600;background:#fff;color:#333}
+.seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+.confirm{margin:6px 12px 12px;border:0;border-radius:14px;background:linear-gradient(135deg,#1f8a4c,#0f5a30);box-shadow:0 6px 14px #1f7a4355;color:#fff;font-size:20px;font-weight:700;padding:12px}
+.confirm small{display:block;font-size:12px;font-weight:400;opacity:.85}.confirm:disabled{background:#9ccfa9;cursor:not-allowed}
+.bar{display:flex;align-items:center;gap:22px;background:#fff;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.bar h5{margin:0 0 6px;font-size:14px}
+.grp{display:flex;gap:8px}
+.ch2{background:#f1f2f6;border:2px solid transparent;border-radius:12px;padding:12px 16px;font-weight:600;font-size:15px}
+.ch2.on{background:var(--green);border-color:var(--green);color:#fff}
+.sep{width:1px;align-self:stretch;background:var(--line)}
+.stat{display:flex;align-items:center;gap:12px;background:#f1faf3;border-radius:14px;padding:10px 16px;font-size:14px}
+.stat .big{font-size:20px;font-weight:700;display:block}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;display:none;z-index:9;box-shadow:0 4px 12px #0004}
+.toast.err{background:var(--red)}
+@media(max-width:1500px),(max-height:820px){
+ .pos{grid-template-columns:1fr 330px;gap:12px;padding:0 14px}
+ .cats{gap:8px;margin-bottom:10px}.cat{padding:6px 12px;min-width:70px;font-size:13px}.cat span{font-size:22px}.cat span img{width:24px;height:24px}
+ .search{min-width:180px}.search input{padding:11px 0;font-size:14px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:9px}
+ .pic{height:92px;font-size:50px}.info{padding:8px 10px 10px;min-height:70px}.info b{font-size:13px;padding-right:34px}.info small{font-size:13px;margin-top:4px}
+ .add{width:30px;height:30px;font-size:18px;right:8px;bottom:8px}
+ .ch{padding:10px 14px;font-size:17px}.clear{padding:5px 10px;font-size:12px}
+ .lines{padding:2px 12px;min-height:90px}.line{padding:7px 0;gap:8px}.line .t{width:38px;height:38px;font-size:23px}.line .n b{font-size:13px}
+ .qty{padding:2px 8px;gap:8px}.sum{width:56px;font-size:13px}.rm{width:24px;height:24px}
+ .tot{padding:8px 14px;font-size:19px}.tot span:last-child{font-size:23px}
+ .opts{padding:0 10px 4px}.opt{padding:6px 10px;margin-bottom:6px;font-size:13px}
+ .seg button{padding:7px 4px;font-size:12.5px}.opt input{padding:7px 9px;font-size:13px}
+ .confirm{font-size:17px;padding:9px;margin:4px 10px 10px}.confirm small{font-size:11px}
+}
+@media(max-width:1300px),(max-height:700px){
+ .pos{grid-template-columns:1fr 300px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}.pic{height:76px;font-size:42px}
+ .cat{min-width:60px;font-size:12px}.cat span{font-size:19px}.cat span img{width:20px;height:20px}
+ .seg button{font-size:11.5px;padding:6px 2px}
+}
+.cart{overflow-y:auto}.lines{min-height:90px}
+.seg button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){.pos{grid-template-columns:1fr}.cart{min-height:420px}body{overflow:auto;height:auto}.main{height:auto}}
+{% endblock %}
+{% block body %}
+<div class="pos">
+  <section class="left">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="cart">
+    <div id="parentbar" style="display:none;background:#fff4d9;color:#7a5600;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-weight:700;align-items:center;gap:8px"><span class="mi">add</span><span id="ptxt"></span><button type="button" id="punlink" title="Bog'lanishni olib tashlash" style="margin-left:auto;border:0;background:none;cursor:pointer;font-size:16px;color:#7a5600"><span class="mi">close</span></button></div>
+    <div class="ch"><span><span class="mi">shopping_cart</span> Savat (<span id="cnt">0</span> ta)</span><button class="clear" id="clear"><span class="mi">delete</span> Tozalash</button></div>
+    <div class="lines" id="lines"></div>
+    <div class="dlv" id="dlv" style="display:none"><span>Dostavka:</span><b id="dlvv"></b></div>
+    <div class="tot"><span>Jami:</span><span><span id="total">0</span> so'm</span></div>
+    <div class="opts">
+      <div class="opt col"><label><span class="mi">shopping_bag</span> Buyurtma turi:</label>
+        <div class="seg" id="sotype"><button data-v="takeaway">Olib ketish</button><button data-v="dine_in">Stol uchun</button><button data-v="delivery">Dostavka</button></div></div>
+      <div class="row2">
+        <div class="opt"><label><span class="mi">credit_card</span> To'lov usuli</label>
+          <div class="seg" id="spay"><button data-v="cash">Naqd pul</button><button data-v="card">Karta</button></div></div>
+        <div class="opt"><label><span class="mi">payments</span> Holati</label>
+          <div class="seg" id="spaid"><button data-v="1">To'langan</button><button data-v="0">To'lanmagan</button></div></div>
+      </div>
+      <div class="opt"><label><span class="mi">edit_note</span> Izoh:</label><input id="note" placeholder="Qo'shimcha izoh..." maxlength="255"></div>
+    </div>
+    <button class="confirm" id="confirm" disabled><span class="mi">check_circle</span> Buyurtmani tasdiqlash<small>(F2)</small></button>
+  </section>
+</div>
+<div class="toast" id="toast"></div>{% csrf_token %}
+{{ categories|json_script:"d-cats" }}
+{{ products|json_script:"d-prods" }}
+{{ delivery|json_script:"d-dlv" }}
+{{ parent_id|json_script:"d-par" }}
+{% endblock %}
+{% block js %}
+<script>
+const CATS=JSON.parse(document.getElementById('d-cats').textContent);
+const PRODS=JSON.parse(document.getElementById('d-prods').textContent);
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cart={},cat=0,q='',otype='takeaway',pay='cash',paid='1';
+const img=p=>p.image?`<img src="${esc(p.image)}" alt="" loading="lazy" onload="if(this.naturalHeight>this.naturalWidth*1.4)this.classList.add('tall')">`:esc(p.emoji);
+const DLV=JSON.parse(document.getElementById('d-dlv').textContent);
+const byId=Object.fromEntries(PRODS.map(p=>[p.id,p]));
+
+function drawCats(){
+  const all=[{id:0,name:'Barchasi',emoji:'🍔'},...CATS];
+  $('cats').innerHTML=all.map(c=>`<button class="cat ${c.id===cat?'on':''}" data-id="${c.id}"><span>${c.id===0?'<span class="mi" style="font-size:30px">lunch_dining</span>':c.image?`<img src="${esc(c.image)}" alt="">`:esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')+
+   `<label class="search"><span class="mi">search</span><input id="q" placeholder="Mahsulot qidirish..." value="${esc(q)}"></label>`;
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cat=+b.dataset.id;drawCats();drawGrid()});
+  const qi=$('q');qi.oninput=()=>{q=qi.value;drawGrid()};
+  if(q){qi.focus();qi.setSelectionRange(q.length,q.length)}
+}
+function drawGrid(){
+  const list=PRODS.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q.toLowerCase()));
+  $('grid').innerHTML=list.length?list.map(p=>`<div class="card" data-id="${p.id}"><div class="pic">${img(p)}</div>
+   <div class="info"><b>${esc(p.name)}</b><div class="pr2"><small>${fmt(p.price)} so'm</small><button class="add">+</button></div></div></div>`).join('')
+   :'<div class="empty">Mahsulot topilmadi. Admin paneldan mahsulot qo\'shing.</div>';
+  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const id=c.dataset.id;cart[id]=(cart[id]||0)+1;drawCart()});
+}
+function drawCart(){
+  const ids=Object.keys(cart);let total=0,cnt=0;
+  $('lines').innerHTML=ids.length?ids.map(id=>{const p=byId[id],n=cart[id];total+=p.price*n;cnt+=n;
+    return `<div class="line"><div class="t">${img(p)}</div><div class="n"><b>${esc(p.name)}</b><small>1 dona • ${fmt(p.price)} so'm</small></div>
+    <div class="qty"><button data-a="-" data-id="${id}">−</button><span>${n}</span><button data-a="+" data-id="${id}">+</button></div>
+    <div class="sum">${fmt(p.price*n)}</div><button class="rm" data-a="x" data-id="${id}"><span class="mi">close</span></button></div>`}).join('')
+   :'<div class="cempty">Savat bo\'sh.<br>Mahsulotni tanlang</div>';
+  $('lines').querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,a=b.dataset.a;
+    if(a==='+')cart[id]++;else if(a==='-'){if(--cart[id]<=0)delete cart[id]}else delete cart[id];drawCart()});
+  let fee=0;const isDlv=otype==='delivery'&&DLV.enabled&&cnt>0;
+  if(isDlv){fee=(DLV.free_from&&total>=DLV.free_from)?0:DLV.fee}
+  $('dlv').style.display=isDlv?'flex':'none';
+  $('dlvv').textContent=fee?'+ '+fmt(fee)+" so'm":'BEPUL';$('dlvv').className=fee?'':'free';
+  $('cnt').textContent=cnt;$('total').textContent=fmt(total+fee);$('confirm').disabled=!cnt;
+}
+function drawOpts(){
+  document.querySelectorAll('#sotype button').forEach(b=>b.classList.toggle('on',b.dataset.v===otype));
+  document.querySelectorAll('#spay button').forEach(b=>b.classList.toggle('on',b.dataset.v===pay));
+  document.querySelectorAll('#spaid button').forEach(b=>b.classList.toggle('on',b.dataset.v===paid));
+}
+document.querySelectorAll('#sotype button').forEach(b=>b.onclick=()=>{otype=b.dataset.v;drawOpts();drawCart()});
+document.querySelectorAll('#spay button').forEach(b=>b.onclick=()=>{pay=b.dataset.v;drawOpts()});
+document.querySelectorAll('#spaid button').forEach(b=>b.onclick=()=>{paid=b.dataset.v;drawOpts()});
+$('clear').onclick=()=>{cart={};drawCart()};
+
+function toast(msg,err){const t=$('toast');t.textContent=msg;t.className='toast'+(err?' err':'');t.style.display='block';setTimeout(()=>t.style.display='none',2800)}
+function csrf(){return document.querySelector('[name=csrfmiddlewaretoken]').value}
+const RECEIPT_URL="{% url 'seller:receipt' 0 %}";
+function printReceipt(id){
+  const f=document.createElement('iframe');
+  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)};
+  f.src=RECEIPT_URL.replace('/0/','/'+id+'/')+'?embed=1';
+  document.body.appendChild(f);
+}
+let parentId=JSON.parse(document.getElementById('d-par').textContent);
+function drawParent(){const b=$('parentbar');b.style.display=parentId?'flex':'none';if(parentId)$('ptxt').textContent='#'+parentId+" buyurtmaga qo'shimcha";}
+$('punlink').onclick=()=>{parentId=null;drawParent();history.replaceState(null,'',location.pathname)};
+let busy=false;
+async function confirmOrder(){
+  if(busy||!Object.keys(cart).length)return;busy=true;$('confirm').disabled=true;
+  try{
+    const r=await fetch("{% url 'seller:order_create' %}",{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},
+      body:JSON.stringify({parent:parentId,items:cart,order_type:otype,payment:pay,is_paid:paid==='1',note:$('note').value})});
+    const d=await r.json();
+    if(d.ok){toast(`Buyurtma #${d.id}${d.parent?' (#'+d.parent+" ga qo'shimcha)":''} qabul qilindi: ${fmt(d.total)} so'm`);if(parentId){parentId=null;drawParent();history.replaceState(null,'',location.pathname)}cart={};$('note').value='';paid='1';drawOpts();printReceipt(d.id);setTimeout(()=>printReceipt(d.id),2000)}
+    else toast(d.error||'Xatolik',true);
+  }catch(e){toast('Server bilan aloqa yo\'q',true)}
+  busy=false;drawCart();
+}
+$('confirm').onclick=confirmOrder;
+document.addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();confirmOrder()}});
+if(!DLV.enabled){const b=document.querySelector('#sotype [data-v=delivery]');if(b)b.remove()}
+drawCats();drawGrid();drawCart();drawOpts();drawParent();
+</script>
+{% endblock %}

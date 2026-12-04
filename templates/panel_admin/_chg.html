@@ -1,0 +1,4 @@
+{% if v is None %}<span class="chg eq">Oldingi davrda: {{ prev }}{{ unit }} (taqqoslab bo'lmaydi)</span>
+{% elif v > 0 %}<span class="chg up">▲ {{ v }}% <span style="color:var(--mut);font-weight:500">(oldin: {{ prev }}{{ unit }})</span></span>
+{% elif v < 0 %}<span class="chg down">▼ {{ v }}% <span style="color:var(--mut);font-weight:500">(oldin: {{ prev }}{{ unit }})</span></span>
+{% else %}<span class="chg eq">= 0% <span style="font-weight:500">(oldin: {{ prev }}{{ unit }})</span></span>{% endif %}
