@@ -32,6 +32,8 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 HTTPS: `sudo certbot --nginx -d domen.uz`, so'ng `.env` da `DJANGO_HTTPS=1` va `sudo systemctl restart fastfood`.
 
+> Baza WAL rejimida ishlaydi: `db.sqlite3` yonida `-wal`/`-shm` fayllar paydo bo'ladi. Papka `www-data` uchun yozish mumkin bo'lishi shart (yuqoridagi `chown -R` shuni bajaradi). Nusxa olishda faqat `deploy/backup.sh` dan foydalaning (faylni qo'lda ko'chirmang).
+
 ## 4. Yangilash
 ```bash
 cd /srv/fastfood && set -a; . ./.env; set +a

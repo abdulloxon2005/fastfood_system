@@ -13,47 +13,70 @@
 .k5.pro .v{color:#1b7a44}.k5.pro.neg .v{color:#b3261e}.k5.pro.neg{--c:#b3261e;background:linear-gradient(135deg,#fdeeed,#fff)}
 .split{display:flex;height:34px;border-radius:12px;overflow:hidden;background:#e9eded;margin:6px 0 12px}
 .split div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
-.split .c{background:#d98c3f}.split .p{background:#1b7a44}
+.split .c{background:#d98c3f}.split .o{background:#7b8fa6}.split .p{background:#1b7a44}
 .leg{display:flex;gap:22px;flex-wrap:wrap;font-size:14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .warn{display:flex;gap:10px;align-items:flex-start;background:#fff4d9;border:1px solid #f0d58a;color:#7a5600;border-radius:14px;padding:12px 16px;margin-bottom:18px}
 .r{text-align:right;white-space:nowrap}.neg-t{color:#b3261e}
 </style>
 <div class="ph"><h2>Moliya hisoboti</h2></div>
 
+<div class="chips" style="margin-bottom:12px">
+  <a href="?period=day" class="{% if period == 'day' %}on{% endif %}">Kunlik</a>
+  <a href="?period=month" class="{% if period == 'month' %}on{% endif %}">Oylik</a>
+</div>
 <form method="get" class="pick">
   <span class="mi">calendar_month</span>
-  <select name="date" onchange="this.form.submit()">
-    {% for d in days %}<option value="{{ d|date:'Y-m-d' }}" {% if d == day %}selected{% endif %}>{{ d|date:"d.m.Y" }}</option>{% endfor %}
+  {% if period == 'month' %}<input type="hidden" name="period" value="month">
+  <select name="month" onchange="this.form.submit()">
+    {% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m == month_start %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}
   </select>
+  {% else %}<select name="date" onchange="this.form.submit()">
+    {% for d in days %}<option value="{{ d|date:'Y-m-d' }}" {% if d == day %}selected{% endif %}>{{ d|date:"d.m.Y" }}</option>{% endfor %}
+  </select>{% endif %}
   <noscript><button class="btn">Ko'rsatish</button></noscript>
 </form>
 
-{% if no_cost %}<div class="warn"><span class="mi">warning</span><div><b>{{ no_cost }} ta sotuv qatorida tannarx kiritilmagan (0 so'm).</b><br>
-  Shuning uchun foyda aslidan yuqori ko'rinishi mumkin. Mahsulotlar sahifasida tannarxni kiriting.</div></div>{% endif %}
+{% if cost_off %}<div style="display:flex;gap:10px;background:#fde5e3;border:1px solid #f0b4af;color:#8a1c14;border-radius:14px;padding:12px 16px;margin-bottom:18px"><span class="mi">warning</span><div><b>Tannarx hisobi o'chirilgan.</b> Foyda tannarx ayrilmasdan hisoblanmoqda (yalpi foyda = tushum). Yoqish: <a href="{% url 'panel_admin:settings' %}">Sozlamalar</a>.</div></div>{% endif %}
+{% if no_cost %}<div class="warn"><span class="mi">warning</span><div><b>{{ no_cost }} ta sotuv qatorida tannarx kiritilmagan (0 so'm){% if no_cost_products %}; sotuvdagi {{ no_cost_products }} ta mahsulotda tannarx yo'q{% endif %}.</b><br>
+  Shuning uchun foyda aslidan yuqori ko'rinadi. <a href="{% url 'panel_admin:list' 'product' %}">Mahsulotlar sahifasida</a> tannarxni kiriting.</div></div>{% endif %}
 
 <div class="big3">
   <div class="k5 rev"><small>Jami tushgan pul</small><div class="v">{{ revenue }} <span class="u">so'm</span></div>
     <div class="s">{{ orders }} ta buyurtma · {{ qty }} dona mahsulot sotilgan{% if delivery %} · dostavka {{ delivery }} so'm{% endif %}</div></div>
-  <div class="k5 cost"><small>Mahsulotga (xom ashyoga) ketgan</small><div class="v">{{ cogs }} <span class="u">so'm</span></div>
-    <div class="s">Tushumning {{ cogs_pct }}%</div></div>
-  <div class="k5 pro {% if profit < 0 %}neg{% endif %}"><small>Foyda</small><div class="v">{{ profit }} <span class="u">so'm</span></div>
-    <div class="s">Tushumning {{ profit_pct }}%</div></div>
+  {% if not cost_off %}<div class="k5 cost"><small>Mahsulotga (xom ashyoga) ketgan</small><div class="v">{{ cogs }} <span class="u">so'm</span></div>
+    <div class="s">Tushumning {{ cogs_pct }}%</div></div>{% endif %}
+  <div class="k5 rev"><small>Yalpi foyda</small><div class="v">{{ gross }} <span class="u">so'm</span></div>
+    <div class="s">{% if cost_off %}Tushum (tannarx ayrilmagan){% else %}Tushum − xom ashyo{% endif %}</div></div>
+  <div class="k5 cost"><small>Kuryer va boshqa xarajatlar</small><div class="v">{{ f.courier|add:f.expenses }} <span class="u">so'm</span></div>
+    <div class="s">Kuryer {{ courier }} · xarajatlar {{ expenses }}</div></div>
+  <div class="k5 pro {% if net < 0 %}neg{% endif %}"><small>Sof foyda</small><div class="v">{{ net }} <span class="u">so'm</span></div>
+    <div class="s">Tushumning {{ net_pct }}%</div></div>
 </div>
+{% if refunded_n %}<p style="color:var(--mut);font-size:13px;margin:-6px 0 16px">Shu kuni bekor qilinib qaytarilgan to'langan buyurtmalar: {{ refunded_n }} ta, {{ refunded }} so'm (yuqoridagi tushumga kirmaydi).</p>{% endif %}
 
 {% if revenue %}
 <div class="card"><h3><span class="mi">pie_chart</span> Tushgan pul qayerga ketdi</h3>
-  <div class="split"><div class="c" style="width:{{ cogs_pct }}%">{% if cogs_pct >= 8 %}{{ cogs_pct }}%{% endif %}</div><div class="p" style="width:{{ profit_pct }}%">{% if profit_pct >= 8 %}{{ profit_pct }}%{% endif %}</div></div>
-  <div class="leg"><span><i style="background:#d98c3f"></i>Xom ashyo: <b>{{ cogs }} so'm</b></span><span><i style="background:#1b7a44"></i>Foyda: <b>{{ profit }} so'm</b></span></div>
+  <div class="split"><div class="c" style="width:{{ cogs_pct }}%">{% if cogs_pct >= 8 %}{{ cogs_pct }}%{% endif %}</div><div class="o" style="width:{{ other_pct }}%">{% if other_pct >= 8 %}{{ other_pct }}%{% endif %}</div><div class="p" style="width:{{ net_w }}%">{% if net_w >= 8 %}{{ net_pct }}%{% endif %}</div></div>
+  <div class="leg">{% if not cost_off %}<span><i style="background:#d98c3f"></i>Xom ashyo: <b>{{ cogs }} so'm</b></span>{% endif %}<span><i style="background:#7b8fa6"></i>Kuryer + xarajat: <b>{{ f.courier|add:f.expenses }} so'm</b></span><span><i style="background:#1b7a44"></i>Sof foyda: <b>{{ net }} so'm</b></span></div>
 </div>
 {% endif %}
 
-<div class="card"><h3><span class="mi">lunch_dining</span> {{ day|date:"d.m.Y" }} kuni sotilgan mahsulotlar</h3>
-  <table class="tbl"><tr><th>Mahsulot</th><th class="r">Soni</th><th class="r">Tushum</th><th class="r">Xom ashyo</th><th class="r">Foyda</th></tr>
+{% if period == 'month' %}<div class="card"><h3><span class="mi">calendar_month</span> Kunlar bo'yicha</h3>
+  <table class="tbl"><tr><th>Kun</th><th class="r">Buyurtma</th><th class="r">Tushum</th>{% if not cost_off %}<th class="r">Xom ashyo</th>{% endif %}<th class="r">Kuryer</th><th class="r">Xarajat</th><th class="r">Sof foyda</th></tr>
+  {% for r in daily %}<tr><td><a href="?date={{ r.day|date:'Y-m-d' }}">{{ r.day|date:"d.m.Y" }}</a></td><td class="r">{{ r.orders }}</td><td class="r money">{{ r.revenue }}</td>{% if not cost_off %}<td class="r">{{ r.cogs }}</td>{% endif %}<td class="r">{{ r.courier }}</td><td class="r">{{ r.expenses }}</td><td class="r money {% if r.net < 0 %}neg-t{% endif %}">{{ r.net }}</td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty"><span class="mi">receipt_long</span>Bu oyda ma'lumot yo'q</div></td></tr>{% endfor %}
+  {% if daily %}<tr><td><b>Jami</b></td><td class="r"><b>{{ orders }}</b></td><td class="r money">{{ revenue }}</td>{% if not cost_off %}<td class="r"><b>{{ cogs }}</b></td>{% endif %}<td class="r"><b>{{ courier }}</b></td><td class="r"><b>{{ expenses }}</b></td><td class="r money">{{ net }}</td></tr>{% endif %}</table></div>{% endif %}
+<div class="card"><h3><span class="mi">lunch_dining</span> {% if period == 'month' %}{{ month_start|date:"F Y" }} oyida{% else %}{{ day|date:"d.m.Y" }} kuni{% endif %} sotilgan mahsulotlar</h3>
+  <table class="tbl"><tr><th>Mahsulot</th><th class="r">Soni</th><th class="r">Tushum</th>{% if not cost_off %}<th class="r">Xom ashyo</th><th class="r">Foyda</th>{% endif %}</tr>
   {% for r in rows %}<tr><td><b>{{ r.name }}</b></td><td class="r">{{ r.q }} ta</td><td class="r money">{{ r.rev }}</td>
-    <td class="r">{{ r.cogs }}</td><td class="r money {% if r.profit < 0 %}neg-t{% endif %}">{{ r.profit }}</td></tr>
+    {% if not cost_off %}<td class="r">{{ r.cogs }}</td><td class="r money {% if r.profit < 0 %}neg-t{% endif %}">{{ r.profit }}</td>{% endif %}</tr>
   {% empty %}<tr><td colspan="5"><div class="empty"><span class="mi">receipt_long</span>Bu kuni sotuv bo'lmagan</div></td></tr>{% endfor %}
-  {% if rows %}<tr><td><b>Jami</b></td><td class="r"><b>{{ qty }} ta</b></td><td class="r money">{{ goods }}</td><td class="r"><b>{{ cogs }}</b></td><td class="r money">{{ profit }}</td></tr>{% endif %}
+  {% if rows %}<tr><td><b>Jami</b></td><td class="r"><b>{{ qty }} ta</b></td><td class="r money">{{ goods }}</td>{% if not cost_off %}<td class="r"><b>{{ cogs }}</b></td><td class="r money">{{ items_profit }}</td>{% endif %}</tr>{% endif %}
   </table>
   {% if delivery %}<p style="color:var(--mut);font-size:13px;margin-bottom:0">Jadvaldagi tushum faqat mahsulotlar sotuvi. Dostavka haqi ({{ delivery }} so'm) yuqoridagi jami tushum va foydaga qo'shilgan.</p>{% endif %}
 </div>
+
+<div class="card"><h3><span class="mi">receipt</span> {% if period == 'month' %}{{ month_start|date:"F Y" }} oyi{% else %}{{ day|date:"d.m.Y" }} kuni{% endif %} xarajatlari <a class="btn gray sm" style="float:right" href="{% url 'panel_admin:list' 'expense' %}">Barcha xarajatlar</a></h3>
+  <table class="tbl">{% for e in expense_list %}<tr><td>{% if period == 'month' %}<small style="color:var(--mut)">{{ e.date|date:"d.m" }}</small> {% endif %}<b>{{ e.name }}</b>{% if e.note %}<br><small style="color:var(--mut)">{{ e.note }}</small>{% endif %}</td><td class="r money">{{ e.amount }}</td></tr>
+  {% empty %}<tr><td><div class="empty"><span class="mi">receipt</span>Xarajat kiritilmagan</div></td></tr>{% endfor %}</table></div>
 {% endblock %}

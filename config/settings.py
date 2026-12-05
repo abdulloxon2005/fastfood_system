@@ -27,8 +27,8 @@ def _env_list(name, default=''):
     return [x.strip() for x in os.environ.get(name, default).split(',') if x.strip()]
 
 
-# Serverda DJANGO_DEBUG=0 qo'ying.
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+# Standart: XAVFSIZ (DEBUG o'chiq). Lokal ishlashda DJANGO_DEBUG=1 qo'ying.
+DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 if not SECRET_KEY:
@@ -95,6 +95,12 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': Path(os.environ.get('DJANGO_DB_PATH', BASE_DIR / 'db.sqlite3')),
+        'OPTIONS': {
+            # gunicorn'ning bir nechta worker'i bir vaqtda yozganda "database is locked" chiqmasligi uchun
+            'timeout': 20,
+            'transaction_mode': 'IMMEDIATE',
+            'init_command': 'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;',
+        },
     }
 }
 
@@ -174,4 +180,6 @@ if not DEBUG:
     if os.environ.get('DJANGO_HTTPS', '0') == '1':
         SESSION_COOKIE_SECURE = True
         CSRF_COOKIE_SECURE = True
-        SECURE_HSTS_SECONDS = 3600
+        SECURE_SSL_REDIRECT = True
+        SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30  # 30 kun
+        SECURE_REFERRER_POLICY = 'same-origin'

@@ -25,10 +25,11 @@
   {% for k,l in status_tabs %}<a href="?status={{ k }}&q={{ q|urlencode }}&start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}" class="{% if status == k %}on{% endif %}">{{ l }}</a>{% endfor %}
 </div>
 <div class="sumbar">
-  <div><small>Ko'rsatilgan buyurtmalar</small><b>{{ orders|length }} ta</b></div>
+  <div><small>Buyurtmalar (filtr bo'yicha jami)</small><b>{{ n_all }} ta</b></div>
   <div><small>To'langan summa</small><b style="color:#1b7a44">{{ sum_total }} so'm</b></div>
   <div><small>To'lanmagan</small><b style="color:#8d6100">{{ sum_unpaid }} so'm</b></div>
 </div>
+{% if truncated %}<p style="color:#7a5600;font-size:13px;margin:-6px 0 12px">Ro'yxatda oxirgi {{ limit }} ta buyurtma ko'rsatilgan; yuqoridagi summalar esa barcha {{ n_all }} ta buyurtma bo'yicha. Aniqroq ko'rish uchun sanani toraytiring.</p>{% endif %}
 {% for o in orders %}
 <div class="ord {% if o.is_cancelled %}cx{% endif %}" data-s="{{ o.id }} {{ o.employee|default:''|lower }}">
   <div class="h"><span class="id">#{{ o.id }}</span>{% if o.parent_id %}<span class="badge b-warn"><span class="mi">add</span>#{{ o.parent_id }} ga qo'shimcha</span>{% endif %}{% with n=o.extras.all|length %}{% if n %}<span class="badge b-info">+{{ n }} ta qo'shimcha</span>{% endif %}{% endwith %}

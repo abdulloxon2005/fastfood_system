@@ -115,7 +115,7 @@ class ExpenseAdmin(admin.ModelAdmin):
 
 @admin.register(Setting)
 class SettingAdmin(admin.ModelAdmin):
-    list_display = ('__str__', 'cancel_minutes', 'delivery_enabled', 'delivery_fee', 'delivery_free_from')
+    list_display = ('__str__', 'cancel_minutes', 'delivery_enabled', 'delivery_fee', 'courier_pay', 'delivery_free_from', 'track_cost')
 
     def has_add_permission(self, request):
         return not Setting.objects.exists()
@@ -126,6 +126,6 @@ class SettingAdmin(admin.ModelAdmin):
 
 @admin.register(PasswordChange)
 class PasswordChangeAdmin(admin.ModelAdmin):
-    list_display = ('employee', 'new_password', 'created_at')
+    list_display = ('employee', 'created_at')
     readonly_fields = ('created_at',)
     date_hierarchy = 'created_at'

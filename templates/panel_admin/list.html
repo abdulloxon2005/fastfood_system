@@ -21,8 +21,8 @@
 {% for o in objects %}<div class="ccard" data-s="{{ o.name|lower }} {{ o.category.name|lower }}" data-c="{{ o.category_id }}" {% if not o.is_active %}style="opacity:.6"{% endif %}>
   <div class="thumb" style="width:100%;height:130px;border-radius:14px;font-size:60px">{% if o.image %}<img src="{{ o.image.url }}" alt="">{% else %}{{ o.emoji }}{% endif %}</div>
   <div><small>{{ o.category }}</small><h4>{{ o.name }}</h4></div>
-  <div class="pr3"><div><small>Tannarx</small><b>{{ o.cost_price }}</b></div><div><small>Sotuv narxi</small><b style="color:var(--or)">{{ o.price }}</b></div>
-    <div><small>Foyda</small><b class="{% if o.price < o.cost_price %}neg{% else %}pos{% endif %}">{{ o.profit }}</b></div></div>
+  <div class="pr3" {% if not track_cost %}style="grid-template-columns:1fr"{% endif %}>{% if track_cost %}<div><small>Tannarx</small><b>{{ o.cost_price }}</b></div>{% endif %}<div><small>Sotuv narxi</small><b style="color:var(--or)">{{ o.price }}</b></div>
+    {% if track_cost %}<div><small>Foyda</small><b class="{% if o.price < o.cost_price %}neg{% else %}pos{% endif %}">{{ o.profit }}</b></div>{% endif %}</div>
   {% if not o.is_active %}<div class="meta"><span class="badge b-gray">Yashirin</span></div>{% endif %}
   <div class="acts"><a class="btn gray sm" href="{% url 'panel_admin:edit' kind o.pk %}"><span class="mi">edit</span>Tahrirlash</a><a class="btn red sm" href="{% url 'panel_admin:delete' kind o.pk %}"><span class="mi">delete</span></a></div></div>
 {% empty %}<div class="card" style="grid-column:1/-1"><div class="empty"><span class="mi">lunch_dining</span>Hozircha mahsulot yo'q</div></div>{% endfor %}

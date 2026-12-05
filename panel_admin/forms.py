@@ -3,7 +3,7 @@ import re
 from django import forms
 from django.utils.safestring import mark_safe
 
-from core.models import Category, Employee, Product
+from core.models import Category, Employee, Expense, Product
 
 
 class CategoryForm(forms.ModelForm):
@@ -90,3 +90,10 @@ class UserForm(forms.ModelForm):
         if commit:
             emp.save()
         return emp
+
+
+class ExpenseForm(forms.ModelForm):
+    class Meta:
+        model = Expense
+        fields = ['name', 'amount', 'date', 'note']
+        widgets = {'date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}

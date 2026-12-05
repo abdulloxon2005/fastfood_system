@@ -28,8 +28,14 @@ def _link_target(request, pk):
     return (o.parent or o) if o else None
 
 
-def today_total():
-    return Order.objects.filter(created_at__date=timezone.localdate(), is_cancelled=False).aggregate(s=Sum('total'))['s'] or 0
+def today_total(request=None):
+    """Bugun kassaga TUSHGAN pul (faqat to'langan, bekor qilinmagan). Sotuvchi uchun faqat o'ziniki, admin uchun hammasi.
+    Admin hisobotlari bilan bir xil ta'rif: to'langan kun bo'yicha."""
+    qs = Order.objects.filter(paid_at__date=timezone.localdate(), is_paid=True, is_cancelled=False)
+    emp = get_employee(request) if request is not None else None
+    if emp:
+        qs = qs.filter(employee=emp)
+    return qs.aggregate(s=Sum('total'))['s'] or 0
 
 
 @seller_required
@@ -43,7 +49,7 @@ def index(request):
     parent = _link_target(request, request.GET.get('parent'))
     return render(request, 'seller/index.html', {
         'parent_id': parent.id if parent else None,
-        'categories': categories, 'products': products, 'today_total': today_total(),
+        'categories': categories, 'products': products, 'today_total': today_total(request),
         'delivery': {'enabled': Setting.get().delivery_enabled, 'fee': Setting.get().delivery_fee,
                      'free_from': Setting.get().delivery_free_from},
         'active': 'pos',
@@ -71,13 +77,15 @@ def order_create(request):
         parent = _link_target(request, data.get('parent'))
         if not parent:
             return JsonResponse({'ok': False, 'error': "Asosiy buyurtma topilmadi yoki bekor qilingan"}, status=400)
+    paid = data.get('is_paid', True) in (True, 1, 'true', '1')
     with transaction.atomic():
         order = Order.objects.create(
             parent=parent,
             employee=get_employee(request),
             order_type=order_type if order_type in dict(Order.TYPES) else 'takeaway',
             payment=payment if payment in dict(Order.PAYMENTS) else 'cash',
-            is_paid=bool(data.get('is_paid', True)),
+            is_paid=paid,
+            paid_at=timezone.now() if paid else None,
             note=str(data.get('note', ''))[:255],
         )
         total = 0
@@ -87,9 +95,10 @@ def order_create(request):
             total += p.price * qty
         fee = st.delivery_for(total) if order.order_type == 'delivery' else 0
         order.delivery_fee = fee
+        order.courier_cost = st.courier_pay if order.order_type == 'delivery' else 0
         order.total = total + fee
         order.save()
-    return JsonResponse({'ok': True, 'id': order.id, 'parent': parent.id if parent else None, 'total': order.total, 'today_total': today_total()})
+    return JsonResponse({'ok': True, 'id': order.id, 'parent': parent.id if parent else None, 'total': order.total, 'today_total': today_total(request)})
 
 
 def _group(rows):
@@ -120,6 +129,7 @@ def orders(request):
     if emp:
         qs = qs.filter(employee=emp)
     rows = list(qs)
+    unpaid_today = sum(o.total for o in rows if not o.is_cancelled and not o.is_paid)
     q = (request.GET.get('q') or '').strip().lstrip('#')
     found = None
     if q:
@@ -138,9 +148,10 @@ def orders(request):
     return render(request, 'seller/orders.html', {
         'orders': qs, 'cancel_minutes': minutes,
         'count': sum(1 for o in qs if not o.is_cancelled),
-        'total': sum(o.total for o in qs if not o.is_cancelled), 'today_total': today_total(), 'active': 'orders',
+        'total': today_total(request), 'today_total': today_total(request), 'active': 'orders',
         'q': q, 'found': found,
         'unpaid_sum': sum(o.total for o in qs if not o.is_cancelled and not o.is_paid),
+        'unpaid_today': unpaid_today,
     })
 
 
@@ -152,8 +163,10 @@ def mark_paid(request, pk):
     if emp:
         qs = qs.filter(employee=emp)
     order = get_object_or_404(qs, pk=pk, is_cancelled=False)
-    order.is_paid = True
-    order.save(update_fields=['is_paid'])
+    if not order.is_paid:
+        order.is_paid = True
+        order.paid_at = timezone.now()  # daromad to'langan kunga yoziladi
+        order.save(update_fields=['is_paid', 'paid_at'])
     q = ''.join(ch for ch in request.POST.get('q', '') if ch.isdigit())[:12]
     return redirect(f"{reverse('seller:orders')}?q={q}" if q else 'seller:orders')
 
@@ -175,7 +188,11 @@ def cancel_order(request, pk):
         order.is_cancelled = True
         order.cancelled_at = timezone.now()
         order.save(update_fields=['is_cancelled', 'cancelled_at'])
-        messages.success(request, f'#{order.id} buyurtma bekor qilindi.')
+        n = 0
+        if order.parent_id is None:
+            # asosiy buyurtma bekor bo'lsa, unga bog'langan qo'shimchalar ham bekor bo'ladi (hisob chalkashmasin)
+            n = order.extras.filter(is_cancelled=False).update(is_cancelled=True, cancelled_at=timezone.now())
+        messages.success(request, f'#{order.id} buyurtma bekor qilindi.' + (f" Unga bog'langan {n} ta qo'shimcha ham bekor qilindi." if n else ''))
     return redirect('seller:orders')
 
 

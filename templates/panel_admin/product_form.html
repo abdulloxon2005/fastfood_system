@@ -43,7 +43,7 @@
     <div class="card"><h3><span class="mi">payments</span> Narxlar</h3>
       <div class="row2">
         <div class="fld"><label class="l" for="{{ form.cost_price.id_for_label }}">Tannarxi (xom ashyo)</label><div class="sfx">{{ form.cost_price }}<em>so'm</em></div>
-          {% if form.cost_price.errors %}<span class="err">{{ form.cost_price.errors|join:" " }}</span>{% endif %}<span class="hint">Faqat admin ko'radi</span></div>
+          {% if form.cost_price.errors %}<span class="err">{{ form.cost_price.errors|join:" " }}</span>{% endif %}<span class="hint">Faqat admin ko'radi{% if not track_cost %}. Hozir tannarx hisobi O'CHIRILGAN — kiritilgan qiymat hisobga olinmaydi (Sozlamalarda yoqilsa, hisoblanadi){% endif %}</span></div>
         <div class="fld"><label class="l" for="{{ form.price.id_for_label }}">Sotuv narxi</label><div class="sfx">{{ form.price }}<em>so'm</em></div>
           {% if form.price.errors %}<span class="err">{{ form.price.errors|join:" " }}</span>{% endif %}<span class="hint">Sotuvchi oynasi va chekda shu narx chiqadi</span></div>
       </div>

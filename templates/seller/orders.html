@@ -17,7 +17,7 @@
 {% block body %}
 <div class="content">
 {% for m in messages %}<div class="o" style="background:{% if m.tags == 'error' %}#fdeaea{% else %}#e8f7ec{% endif %}">{{ m }}</div>{% endfor %}
-<div class="o"><h4><span>Bugun: {{ count }} ta buyurtma <small style="color:#888;font-weight:400">(bekor qilish: {{ cancel_minutes }} daqiqa ichida)</small></span><span>{{ total }} so'm</span></h4></div>
+<div class="o"><h4><span>Bugun: {{ count }} ta buyurtma <small style="color:#888;font-weight:400">(bekor qilish: {{ cancel_minutes }} daqiqa ichida)</small></span><span>Kassada: {{ total }} so'm{% if unpaid_today %} <small style="color:#8d6100;font-weight:500">· to'lanmagan: {{ unpaid_today }}</small>{% endif %}</span></h4></div>
 <div class="o"><form method="get" class="srch"><input name="q" value="{{ q }}" placeholder="Buyurtma raqami (masalan: 125)" inputmode="numeric" pattern="[0-9#]*" autocomplete="off" autofocus>
   <button><span class="mi">search</span> Qidirish</button>{% if q %}<a href="{% url 'seller:orders' %}"><span class="mi">close</span> Tozalash</a>{% endif %}</form>
 {% if q %}{% if found %}<div class="res {% if unpaid_sum %}{% else %}ok{% endif %}"><span>#{{ q }} {% if orders|length > 1 %}va unga bog'langan buyurtmalar{% endif %}</span><span>{% if unpaid_sum %}To'lanishi kerak: {{ unpaid_sum }} so'm{% else %}Hammasi to'langan{% endif %}</span></div>

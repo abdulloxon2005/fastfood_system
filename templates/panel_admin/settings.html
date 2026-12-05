@@ -28,10 +28,10 @@
 
 {% if superuser %}
 <div class="card" style="max-width:1000px;margin-bottom:18px;border-color:#f0d58a"><h3 style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span class="mi" style="color:#b07a00">notifications_active</span> Parol o'zgarishi xabarlari <span class="badge b-warn">{{ notices|length }}</span></h3>
-  <p style="color:var(--mut);font-size:13px;margin:0 0 8px">Adminlar o'z parolini almashtirganda shu yerda yangi parol ko'rinadi. "Ko'rildi" bosilgach, parol bu yerdan o'chiriladi.</p>
+  <p style="color:var(--mut);font-size:13px;margin:0 0 8px">Adminlar o'z parolini almashtirganda shu yerda xabar chiqadi (parolning o'zi saqlanmaydi va ko'rsatilmaydi). Zarur bo'lsa, foydalanuvchi bilan o'zingiz kelishing yoki parolni "Foydalanuvchilar" bo'limida yangilang.</p>
   {% for n in notices %}<div class="nt"><div class="avatar" style="width:40px;height:40px;font-size:16px">{{ n.employee.first_name|slice:":1" }}</div>
     <div><b>{{ n.employee }}</b><br><small style="color:var(--mut)">{{ n.employee.phone }} · {{ n.created_at|date:"d.m.Y H:i" }}</small></div>
-    <span class="pw">{{ n.new_password }}</span>
+    <span class="pw">parol almashtirildi</span>
     <form method="post">{% csrf_token %}<input type="hidden" name="action" value="dismiss"><input type="hidden" name="id" value="{{ n.pk }}"><button class="btn gray sm"><span class="mi">check</span>Ko'rildi</button></form></div>
   {% empty %}<div class="empty" style="padding:18px"><span class="mi">check_circle</span>Yangi xabar yo'q</div>{% endfor %}
 </div>
@@ -45,8 +45,14 @@
         <span><b>Dostavka yoqilgan</b><small>O'chirilsa, sotuvda "Dostavka" tugmasi chiqmaydi</small></span></label>
       <div class="row2">
         <div class="fld"><label class="l" for="df">Kuryer narxi</label><div class="sfx"><input type="number" id="df" name="delivery_fee" min="0" value="{{ st.delivery_fee }}"><em>so'm</em></div><span class="hint">0 bo'lsa, dostavka doim bepul</span></div>
+        <div class="fld"><label class="l" for="cp">Kuryerga to'lanadigan haq</label><div class="sfx"><input type="number" id="cp" name="courier_pay" min="0" value="{{ st.courier_pay }}"><em>so'm</em></div><span class="hint">Har bir dostavka uchun kuryerga beriladigan pul. Moliya hisobotida xarajat sifatida ayriladi</span></div>
         <div class="fld"><label class="l" for="dff">Bepul dostavka chegarasi</label><div class="sfx"><input type="number" id="dff" name="delivery_free_from" min="0" value="{{ st.delivery_free_from }}"><em>so'm</em></div><span class="hint">Shu summadan boshlab bepul. 0 — o'chirilgan</span></div>
       </div></div>
+
+    <div class="card"><h3><span class="mi">calculate</span> Tannarx hisobi</h3>
+      <p class="sub">Yoqilgan bo'lsa, foyda hisobida mahsulotlar tannarxi ayriladi va sof foyda chiqadi. O'chirilsa, qolgan hisob-kitoblar o'zgarmaydi, faqat tannarx ayrilmaydi va hisobotlarda "tannarx hisobi o'chirilgan" ogohlantirishi chiqadi.</p>
+      <label class="sw"><input type="checkbox" name="track_cost" {% if st.track_cost %}checked{% endif %}><span class="tr"></span>
+        <span><b>Tannarx hisobi yoqilgan</b><small>Tushumdan mahsulot tannarxi ayriladi</small></span></label></div>
 
     <div class="card"><h3><span class="mi">block</span> Buyurtmani bekor qilish vaqti</h3>
       <p class="sub">Sotuvchi buyurtmani yaratilgandan so'ng shu vaqt ichida bekor qila oladi. 0 bo'lsa, bekor qilish o'chiriladi.</p>

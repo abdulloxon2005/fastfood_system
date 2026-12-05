@@ -8,6 +8,11 @@ from django.shortcuts import redirect
 from .models import Employee
 
 SESSION_KEY = 'employee_id'
+PWV_KEY = 'employee_pwv'  # parol "izi": parol almashsa, eski sessiyalar yaroqsiz bo'ladi
+
+
+def pw_version(emp):
+    return emp.password[-16:]
 
 
 def digits(s):
@@ -21,6 +26,9 @@ def get_employee(request):
         eid = request.session.get(SESSION_KEY)
         if eid:
             emp = Employee.objects.filter(pk=eid, is_frozen=False).first()  # muzlatilgan foydalanuvchi kira olmaydi
+            pwv = request.session.get(PWV_KEY)
+            if emp and pwv is not None and pwv != pw_version(emp):
+                emp = None  # parol o'zgargan — eski sessiya tugaydi
         request._employee = emp
     return request._employee
 

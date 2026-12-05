@@ -2,11 +2,13 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from .validators import validate_image_file
+
 
 class Category(models.Model):
     name = models.CharField('Nomi', max_length=100)
     emoji = models.CharField('Belgi (emoji)', max_length=8, blank=True, default='🍽️')
-    image = models.FileField('Rasm (ikonka)', upload_to='categories/', blank=True)
+    image = models.FileField('Rasm (ikonka)', upload_to='categories/', blank=True, validators=[validate_image_file])
 
     class Meta:
         verbose_name = 'Kategoriya'
@@ -23,7 +25,7 @@ class Product(models.Model):
     price = models.PositiveIntegerField("Sotuv narxi (so'm)")
     cost_price = models.PositiveIntegerField("Tannarxi (so'm)", default=0)
     emoji = models.CharField('Belgi (emoji)', max_length=8, blank=True, default='🍔')
-    image = models.FileField('Rasm', upload_to='products/', blank=True)
+    image = models.FileField('Rasm', upload_to='products/', blank=True, validators=[validate_image_file])
     is_active = models.BooleanField('Sotuvda', default=True)
 
     class Meta:
@@ -48,9 +50,11 @@ class Order(models.Model):
     order_type = models.CharField('Turi', max_length=10, choices=TYPES, default='takeaway')
     payment = models.CharField('Tolov', max_length=10, choices=PAYMENTS, default='cash')
     is_paid = models.BooleanField('Tolangan', default=True)
+    paid_at = models.DateTimeField("To'langan vaqti", null=True, blank=True)  # daromad shu kunga yoziladi
     is_cancelled = models.BooleanField('Bekor qilingan', default=False)
     cancelled_at = models.DateTimeField('Bekor qilingan vaqti', null=True, blank=True)
     delivery_fee = models.PositiveIntegerField('Dostavka narxi', default=0)
+    courier_cost = models.PositiveIntegerField("Kuryerga to'langan haq", default=0)  # buyurtma paytidagi qiymat (xarajat)
     note = models.CharField('Izoh', max_length=255, blank=True)
     created_at = models.DateTimeField('Vaqti', auto_now_add=True)
     total = models.PositiveIntegerField('Jami', default=0)
@@ -60,6 +64,14 @@ class Order(models.Model):
         verbose_name = 'Buyurtma'
         verbose_name_plural = 'Buyurtmalar'
         ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        # to'langan buyurtmada to'langan vaqti doim bo'lsin (hisobotlar shunga tayanadi)
+        if self.is_paid and not self.paid_at:
+            self.paid_at = timezone.now()
+            if kwargs.get('update_fields') is not None:
+                kwargs['update_fields'] = list(kwargs['update_fields']) + ['paid_at']
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'#{self.pk}'
@@ -82,7 +94,7 @@ class Employee(models.Model):
 
     first_name = models.CharField('Ism', max_length=80)
     last_name = models.CharField('Familiya', max_length=80)
-    phone = models.CharField('Telefon raqami', max_length=20)
+    phone = models.CharField('Telefon raqami', max_length=20, unique=True)
     role = models.CharField('Roli', max_length=10, choices=ROLES, default='seller')
     password = models.CharField('Parol (shifrlangan)', max_length=128, blank=True)
     is_frozen = models.BooleanField('Muzlatilgan', default=False)
@@ -110,6 +122,8 @@ class Setting(models.Model):
     cancel_minutes = models.PositiveIntegerField('Buyurtmani bekor qilish vaqti (daqiqa)', default=10)
     delivery_enabled = models.BooleanField('Dostavka yoqilgan', default=True)
     delivery_fee = models.PositiveIntegerField("Kuryer narxi (so'm)", default=0)
+    track_cost = models.BooleanField("Tannarx hisobi yoqilgan", default=True)
+    courier_pay = models.PositiveIntegerField("Kuryerga to'lanadigan haq (har dostavka uchun, so'm)", default=0)
     delivery_free_from = models.PositiveIntegerField("Shu summadan boshlab dostavka bepul (0 = o'chirilgan)", default=0)
 
     def delivery_for(self, items_total):
@@ -149,12 +163,20 @@ class Expense(models.Model):
 
 
 class PasswordChange(models.Model):
-    """Admin o'z parolini almashtirganda super adminga xabar. Yangi parol super admin "Ko'rildi" bosguncha saqlanadi."""
+    """Admin o'z parolini almashtirganda super adminga xabar. Parolning o'zi HECH QACHON saqlanmaydi."""
     employee = models.ForeignKey(Employee, verbose_name='Admin', on_delete=models.CASCADE, related_name='password_changes')
-    new_password = models.CharField('Yangi parol', max_length=128)
     created_at = models.DateTimeField('Vaqti', auto_now_add=True)
 
     class Meta:
         verbose_name = "Parol o'zgarishi"
         verbose_name_plural = "Parol o'zgarishlari"
         ordering = ['-created_at']
+
+
+
+class LoginAttempt(models.Model):
+    """Login urinishlarini cheklash (brute-force himoyasi). key: 'ph:<raqamlar>' yoki 'ip:<manzil>'."""
+    key = models.CharField(max_length=80, unique=True)
+    fails = models.PositiveIntegerField(default=0)
+    last_fail = models.DateTimeField(default=timezone.now)
+    blocked_until = models.DateTimeField(null=True, blank=True)

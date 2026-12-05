@@ -1,0 +1,12 @@
+{% extends 'panel_admin/base.html' %}
+{% block title %}Xarajatlar{% endblock %}
+{% block content %}
+<div class="ph"><h2>Xarajatlar <small style="color:var(--mut);font-weight:500;font-size:14px"> · bu oy: {{ month_total }} so'm</small></h2>
+  <div class="sp"><a class="btn" href="{% url 'panel_admin:add' 'expense' %}"><span class="mi">add</span>Qo'shish</a></div></div>
+<p style="color:var(--mut);font-size:13px;margin-top:0">Ijara, maosh, kommunal va boshqa xarajatlar. Ular moliya hisobotida sof foydadan ayriladi (sanasi bo'yicha).</p>
+<div class="card"><table class="tbl"><tr><th>Sana</th><th>Nomi</th><th>Izoh</th><th class="r" style="text-align:right">Summa</th><th></th></tr>
+{% for o in objects %}<tr><td style="white-space:nowrap">{{ o.date|date:"d.m.Y" }}</td><td><b>{{ o.name }}</b></td><td>{{ o.note }}</td><td class="money" style="text-align:right">{{ o.amount }}</td>
+  <td style="text-align:right;white-space:nowrap"><a class="btn gray sm" href="{% url 'panel_admin:edit' 'expense' o.pk %}"><span class="mi">edit</span></a> <a class="btn red sm" href="{% url 'panel_admin:delete' 'expense' o.pk %}"><span class="mi">delete</span></a></td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty"><span class="mi">receipt</span>Hozircha xarajat kiritilmagan</div></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

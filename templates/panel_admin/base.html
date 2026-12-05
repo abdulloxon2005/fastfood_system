@@ -119,6 +119,7 @@ form p{margin:12px 0}form label{display:block;font-size:13px;color:#666;margin-b
     <a class="l {% if '/stats/' in p %}on{% endif %}" href="{% url 'panel_admin:stats' %}"><i class="mi">bar_chart</i>Statistika</a>
     <a class="l {% if '/orders/' in p %}on{% endif %}" href="{% url 'panel_admin:orders' %}"><i class="mi">receipt_long</i>Buyurtmalar</a>
     <a class="l {% if '/finance/' in p %}on{% endif %}" href="{% url 'panel_admin:finance' %}"><i class="mi">payments</i>Moliya hisoboti</a>
+    <a class="l {% if '/expense/' in p %}on{% endif %}" href="{% url 'panel_admin:list' 'expense' %}"><i class="mi">receipt</i>Xarajatlar</a>
     <a class="l {% if '/sellers/' in p %}on{% endif %}" href="{% url 'panel_admin:sellers' %}"><i class="mi">badge</i>Sotuvchilar hisoboti</a>
     <a class="l {% if '/settings/' in p %}on{% endif %}" href="{% url 'panel_admin:settings' %}"><i class="mi">settings</i>Sozlamalar</a>
     <h6 style="margin-top:18px">Boshqaruv</h6>

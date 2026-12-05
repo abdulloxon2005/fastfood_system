@@ -135,7 +135,7 @@ class CostPriceTests(TestCase):
         self.login(self.admin)
         resp = self.client.get('/panel/finance/')
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.context['profit'], 12000)
+        self.assertEqual(resp.context['gross'], 12000)
 
 
 class FinanceTests(TestCase):
@@ -165,7 +165,7 @@ class FinanceTests(TestCase):
         self.assertEqual(c['delivery'], 5000)
         self.assertEqual(c['revenue'], 35000)
         self.assertEqual(c['cogs'], 18000)
-        self.assertEqual(c['profit'], 17000)
+        self.assertEqual(c['gross'], 17000)
         self.assertEqual(c['qty'], 3)
         self.assertEqual(c['orders'], 1)
         self.assertEqual(c['no_cost'], 0)
@@ -296,7 +296,8 @@ class PasswordChangeTests(TestCase):
         su = self.client_class()
         su.force_login(self.su)
         page = su.get('/panel/settings/').content.decode()
-        self.assertIn('newpass', page)
+        self.assertNotIn('newpass', page)  # parol hech qayerda ko'rsatilmaydi
+        self.assertIn('parol almashtirildi', page)
         self.assertIn('parolini almashtirgan', su.get('/panel/').content.decode())
         # oddiy admin yangi parolni ko'rmaydi
         self.assertNotIn('newpass', self.client.get('/panel/settings/').content.decode())
@@ -405,9 +406,156 @@ class SuperAdminTests(TestCase):
         OrderItem.objects.create(order=o, product=p, name='P', price=2000, cost=1000, qty=1)
         Expense.objects.create(name='X', amount=5)
         Setting.get()
-        PasswordChange.objects.create(employee=emp, new_password='zzz')
+        PasswordChange.objects.create(employee=emp)
         for m in ['employee', 'category', 'product', 'order', 'orderitem', 'expense', 'setting', 'passwordchange']:
             self.assertEqual(self.client.get(f'/admin/core/{m}/').status_code, 200, m)
         self.assertEqual(self.client.get(f'/admin/core/order/{o.pk}/change/').status_code, 200)
         self.assertEqual(self.client.get(f'/admin/core/employee/{emp.pk}/change/').status_code, 200)
         self.assertEqual(self.client.get('/admin/').status_code, 200)
+
+
+class FinanceFixesTests(TestCase):
+    """Sof foyda, kuryer haqi, to'langan kun bo'yicha hisob, qaytarilgan pul, bir xil nomli mahsulotlar."""
+    def setUp(self):
+        import datetime
+        from django.utils import timezone
+        from core.models import Category, Expense, Product
+        self.today = timezone.localdate()
+        self.yday = self.today - datetime.timedelta(days=1)
+        self.emp = Employee.objects.create(first_name='A', last_name='B', phone='+998 90 000 00 09', role='admin')
+        s = self.client.session; s[SESSION_KEY] = self.emp.pk; s.save()
+        cat = Category.objects.create(name='K')
+        self.p1 = Product.objects.create(category=cat, name='Burger', price=10000, cost_price=6000)
+        self.p2 = Product.objects.create(category=cat, name='Burger', price=12000, cost_price=7000)
+        self.Expense = Expense
+
+    def mk(self, p, qty=1, **kw):
+        o = Order.objects.create(employee=self.emp, total=p.price * qty + kw.get('delivery_fee', 0), **kw)
+        OrderItem.objects.create(order=o, product=p, name=p.name, price=p.price, cost=p.cost_price, qty=qty)
+        return o
+
+    def test_net_profit_with_courier_and_expenses(self):
+        from panel_admin.views import finance
+        self.mk(self.p1, 2, order_type='delivery', delivery_fee=5000, courier_cost=3000)
+        self.Expense.objects.create(name='Ijara', amount=4000, date=self.today)
+        f = finance(self.today, self.today)
+        self.assertEqual(f['revenue'], 25000)
+        self.assertEqual(f['gross'], 13000)
+        self.assertEqual(f['courier'], 3000)
+        self.assertEqual(f['expenses'], 4000)
+        self.assertEqual(f['net'], 6000)
+
+    def test_revenue_goes_to_paid_day(self):
+        from panel_admin.views import finance
+        from django.utils import timezone
+        o = self.mk(self.p1, is_paid=False)
+        Order.objects.filter(pk=o.pk).update(created_at=timezone.now() - __import__('datetime').timedelta(days=1))
+        self.assertEqual(finance(self.today, self.today)['revenue'], 0)
+        self.assertEqual(finance(self.today, self.today)['unpaid'], 0)  # kechagi qarz bugungi "unpaid" emas
+        self.client.post(f'/seller/orders/{o.pk}/pay/')  # admin sessiyasi ruxsat bermaydi, shuning uchun to'g'ridan
+        Order.objects.filter(pk=o.pk).update(is_paid=True, paid_at=timezone.now())
+        self.assertEqual(finance(self.today, self.today)['revenue'], 10000)
+        self.assertEqual(finance(self.yday, self.yday)['revenue'], 0)
+
+    def test_refund_reported_not_in_revenue(self):
+        from panel_admin.views import finance
+        from django.utils import timezone
+        o = self.mk(self.p1)
+        Order.objects.filter(pk=o.pk).update(is_cancelled=True, cancelled_at=timezone.now())
+        f = finance(self.today, self.today)
+        self.assertEqual((f['revenue'], f['refunded'], f['refunded_n']), (0, 10000, 1))
+
+    def test_same_name_products_not_merged(self):
+        self.mk(self.p1); self.mk(self.p2)
+        r = self.client.get('/panel/finance/')
+        self.assertEqual(len(r.context['rows']), 2)
+
+    def test_orders_sums_not_limited_to_300(self):
+        for _ in range(305):
+            Order.objects.create(employee=self.emp, total=1000)
+        r = self.client.get('/panel/orders/')
+        self.assertEqual(r.context['sum_total'], 305000)
+        self.assertEqual(len(r.context['orders']), 300)
+        self.assertTrue(r.context['truncated'])
+
+    def test_expense_pages(self):
+        r = self.client.post('/panel/expense/add/', {'name': 'Gaz', 'amount': 500, 'date': str(self.today), 'note': ''})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(self.client.get('/panel/expense/').status_code, 200)
+        self.assertEqual(self.client.get('/panel/finance/').status_code, 200)
+        self.assertEqual(self.client.get('/panel/').status_code, 200)
+
+
+class TrackCostToggleTests(TestCase):
+    def setUp(self):
+        from core.models import Category, Product
+        self.emp = Employee.objects.create(first_name='A', last_name='B', phone='+998 90 000 00 77', role='admin')
+        s = self.client.session; s[SESSION_KEY] = self.emp.pk; s.save()
+        p = Product.objects.create(category=Category.objects.create(name='K'), name='A', price=10000, cost_price=6000)
+        o = Order.objects.create(employee=self.emp, total=20000)
+        OrderItem.objects.create(order=o, product=p, name='A', price=10000, cost=6000, qty=2)
+
+    def test_on_subtracts_cost(self):
+        c = self.client.get('/panel/finance/').context
+        self.assertEqual((c['cogs'], c['gross'], c['net']), (12000, 8000, 8000))
+        self.assertFalse(c['cost_off'])
+
+    def test_off_keeps_everything_else_and_warns(self):
+        r = self.client.post('/panel/settings/', {'action': 'settings', 'cancel_minutes': '10'})  # track_cost yuborilmadi = o'chiq
+        self.assertEqual(r.status_code, 302)
+        page = self.client.get('/panel/finance/')
+        c = page.context
+        self.assertEqual((c['revenue'], c['cogs'], c['gross'], c['net']), (20000, 0, 20000, 20000))
+        self.assertTrue(c['cost_off'])
+        self.assertIn("Tannarx hisobi o'chirilgan", page.content.decode())
+        self.assertIn("Tannarx hisobi o'chirilgan", self.client.get('/panel/').content.decode())
+
+    def test_turn_back_on(self):
+        self.client.post('/panel/settings/', {'cancel_minutes': '10'})
+        self.client.post('/panel/settings/', {'cancel_minutes': '10', 'track_cost': 'on'})
+        self.assertEqual(self.client.get('/panel/finance/').context['cogs'], 12000)
+
+
+class MonthlyFinanceTests(TestCase):
+    def setUp(self):
+        from django.utils import timezone
+        from core.models import Category, Expense, Product
+        self.emp = Employee.objects.create(first_name='A', last_name='B', phone='+998 90 000 00 88', role='admin')
+        s = self.client.session; s[SESSION_KEY] = self.emp.pk; s.save()
+        self.today = timezone.localdate()
+        p = Product.objects.create(category=Category.objects.create(name='K'), name='A', price=10000, cost_price=6000)
+        o = Order.objects.create(employee=self.emp, total=20000)
+        OrderItem.objects.create(order=o, product=p, name='A', price=10000, cost=6000, qty=2)
+        Expense.objects.create(name='Svet', amount=3000, date=self.today)
+
+    def test_month_view_totals(self):
+        r = self.client.get('/panel/finance/?period=month')
+        self.assertEqual(r.status_code, 200)
+        c = r.context
+        self.assertEqual((c['revenue'], c['cogs'], c['gross'], c['expenses'], c['net']), (20000, 12000, 8000, 3000, 5000))
+        self.assertEqual(len(c['daily']), 1)
+        self.assertEqual(c['start'].day, 1)
+
+    def test_other_month_and_bad_value(self):
+        self.assertEqual(self.client.get('/panel/finance/?period=month&month=2020-01').context['revenue'], 0)
+        self.assertEqual(self.client.get('/panel/finance/?period=month&month=xx').status_code, 200)
+        self.assertEqual(self.client.get('/panel/finance/').context['period'], 'day')
+
+
+class CostOffIgnoresEverythingTests(TestCase):
+    def test_entered_costs_ignored_when_off_and_used_when_on(self):
+        from core.models import Category, Product, Setting
+        emp = Employee.objects.create(first_name='A', last_name='B', phone='+998 90 000 00 66', role='admin')
+        s = self.client.session; s[SESSION_KEY] = emp.pk; s.save()
+        p = Product.objects.create(category=Category.objects.create(name='K'), name='A', price=10000, cost_price=7000)
+        o = Order.objects.create(employee=emp, total=10000)
+        OrderItem.objects.create(order=o, product=p, name='A', price=10000, cost=7000, qty=1)
+        Setting.objects.update_or_create(pk=1, defaults={'track_cost': False})
+        for url in ['/panel/', '/panel/finance/', '/panel/finance/?period=month']:
+            r = self.client.get(url)
+            f = r.context.get('f')
+            self.assertEqual((f['cogs'], f['gross']), (0, 10000), url)
+        self.assertNotIn('Tannarx</small>', self.client.get('/panel/product/').content.decode())
+        Setting.objects.filter(pk=1).update(track_cost=True)
+        self.assertEqual(self.client.get('/panel/finance/').context['f']['cogs'], 7000)
+        self.assertIn('Tannarx</small>', self.client.get('/panel/product/').content.decode())

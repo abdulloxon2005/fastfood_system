@@ -6,3 +6,9 @@ __pycache__/
 
 backups/
 .claude/
+
+# Haqiqiy ma'lumotlar — git'ga tushmasin
+db.sqlite3
+db.sqlite3-*
+media/
+staticfiles/
